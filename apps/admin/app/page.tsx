@@ -81,8 +81,8 @@ export default function Dashboard() {
     <section className="hero-panel operations-hero">
       <div>
         <p className="eyebrow">Operations command center</p>
-        <h2>Coordinate trusted care with clarity.</h2>
-        <p>See the work that needs attention, make confident decisions, and keep every request moving.</p>
+        <h2>Run every care request from one focused console.</h2>
+        <p>Track intake, assignment, credentialing, visit progress, and audit evidence without jumping between tools.</p>
       </div>
       <div className="hero-actions">
         <Link className="button coral" href="/jobs">Review care queue</Link>

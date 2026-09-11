@@ -16,7 +16,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       <span className="brand-mark">
         <Image src="/brand/nursebridge-mark.png" alt="" width={50} height={50} priority />
       </span>
-      <span><strong>NurseBridge</strong><small>Operations center</small></span>
+      <span><strong>NurseBridges</strong><small>Operations command center</small></span>
     </Link>
   );
 }
@@ -28,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="app-shell">
           <aside className="sidebar">
             <Brand />
+            <div className="sidebar-section-label">Workspace</div>
             <AdminNavigation />
             <div className="sidebar-foot">
               <div className="live-pill"><i /> Systems connected</div>
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main>
             <header className="topbar">
               <Brand compact />
-              <div className="topbar-title"><p className="eyebrow">NurseBridge workspace</p><h1>Operations</h1></div>
+              <div className="topbar-title"><p className="eyebrow">NurseBridges workspace</p><h1>Operations console</h1></div>
               <div className="topbar-tools">
                 <span className="environment-badge"><i /> Closed beta</span>
                 <ThemeToggle />
