@@ -38,7 +38,12 @@ function requireRegex(doc, text, regex, description) {
 
 const assignmentSqlDoc = "docs/architecture/sql/assignment-finalize-rpc.draft.sql";
 const terminalSqlDoc = "docs/architecture/sql/terminal-job-finalize-rpc.draft.sql";
-const migrationDoc = "supabase/migrations/20260911015426_add_atomic_job_finalizers.sql";
+const migrationDocs = [
+  "supabase/migrations/20260911021607_add_atomic_job_finalizers.sql",
+  "supabase/migrations/20260911022407_fix_atomic_job_finalizer_column_ambiguity.sql",
+  "supabase/migrations/20260911022530_fix_terminal_job_finalizer_enum_casts.sql"
+];
+const migrationDoc = migrationDocs.join(" + ");
 const assignmentPlanDoc = "docs/ops/assignment-rpc-rollout-plan.md";
 const terminalPlanDoc = "docs/ops/terminal-job-rpc-rollout-plan.md";
 const assignmentGuardDoc = "scripts/ops/check-assignment-rpc-contract.mjs";
@@ -46,7 +51,7 @@ const terminalGuardDoc = "scripts/ops/check-terminal-job-rpc-contract.mjs";
 
 const assignmentSql = read(assignmentSqlDoc);
 const terminalSql = read(terminalSqlDoc);
-const migrationSql = read(migrationDoc);
+const migrationSql = migrationDocs.map(read).join("\n\n");
 const assignmentSqlNormalized = normalizeSql(assignmentSql);
 const terminalSqlNormalized = normalizeSql(terminalSql);
 const migrationSqlNormalized = normalizeSql(migrationSql);
