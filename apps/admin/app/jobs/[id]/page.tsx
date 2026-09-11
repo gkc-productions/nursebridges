@@ -129,6 +129,16 @@ function joined(values: Array<string | null | undefined>) {
   return values.filter(Boolean).join(" · ") || "-";
 }
 
+function assignmentBlockReason(job: JobDetail, application: ApplicationRow) {
+  if (application.status === "accepted") return "Already assigned";
+  if (job.status !== "open") return "Request is not open";
+  if (application.status !== "applied") return `Application is ${label(application.status)}`;
+  if (application.verification_status !== "approved") {
+    return `Credentialing is ${label(application.verification_status)}`;
+  }
+  return null;
+}
+
 export default function JobDetailPage() {
   const params = useParams();
   const jobId = params.id as string;
@@ -188,6 +198,14 @@ export default function JobDetailPage() {
   };
 
   const updateJobStatus = async (status: "cancelled" | "completed") => {
+    if (!job) return;
+    const confirmation =
+      status === "cancelled"
+        ? `Cancel "${job.title}"? This will close the request and notify the care team.`
+        : `Complete "${job.title}"? This should only happen after the nurse has submitted the visit report and final checkpoint.`;
+
+    if (!window.confirm(confirmation)) return;
+
     const token = getAdminAccessToken();
     if (!token) {
       setError("Please sign in.");
@@ -266,6 +284,11 @@ export default function JobDetailPage() {
                 Complete care
               </button>
             </div>
+            <dl className="detail-list compact action-readiness">
+              <div><dt>Assignment status</dt><dd>{job.nurse_name ?? job.nurse_user_id ?? "No professional assigned"}</dd></div>
+              <div><dt>Nurse report</dt><dd>{visit.report ? label(visit.report.status) : "Not started"}</dd></div>
+              <div><dt>Final checkpoint</dt><dd>{visit.events.some((event) => event.event_type === "visit_completed") ? "Recorded" : "Missing"}</dd></div>
+            </dl>
             {job.status === "assigned" && (!visit.events.some((event) => event.event_type === "visit_completed") || !visit.report || visit.report.status === "draft") ? (
               <p className="notice">Completion unlocks after the nurse submits the report and records the final visit checkpoint.</p>
             ) : null}
@@ -394,10 +417,8 @@ export default function JobDetailPage() {
                 </thead>
                 <tbody>
                   {applications.map((application) => {
-                    const canAssign =
-                      job.status === "open" &&
-                      application.status === "applied" &&
-                      application.verification_status === "approved";
+                    const blockedReason = assignmentBlockReason(job, application);
+                    const canAssign = blockedReason === null;
                     return (
                       <tr key={application.nurse_user_id}>
                         <td>{application.nurse_name ?? application.nurse_user_id}</td>
@@ -416,6 +437,7 @@ export default function JobDetailPage() {
                           >
                             {application.status === "accepted" ? "Assigned" : "Assign"}
                           </button>
+                          {!canAssign ? <div className="table-meta">{blockedReason}</div> : null}
                         </td>
                       </tr>
                     );

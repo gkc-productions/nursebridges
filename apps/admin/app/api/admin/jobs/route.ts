@@ -11,6 +11,16 @@ type ApplicationRow = {
   status: string;
 };
 
+type NurseProfileRow = {
+  nurse_id: string;
+  verification_status: string;
+};
+
+type AuditRow = {
+  entity_id: string | null;
+  created_at: string | null;
+};
+
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request);
   if (!auth.ok) {
@@ -19,7 +29,7 @@ export async function GET(request: NextRequest) {
 
   const { data: jobs, error } = await supabaseAdmin
     .from("jobs")
-    .select("id,status,patient_user_id,title,description,address,service_city,service_state,start_time,hourly_rate,created_at")
+    .select("id,status,patient_user_id,title,description,address,service_city,service_state,start_time,hourly_rate,assigned_nurse_user_id,created_at,updated_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -42,26 +52,78 @@ export async function GET(request: NextRequest) {
 
   const acceptedNurseByJob = new Map<string, string>();
   const applicantCountByJob = new Map<string, number>();
+  const applicantIdsByJob = new Map<string, string[]>();
+  const allApplicantIds = new Set<string>();
   for (const application of applications ?? []) {
     const row = application as ApplicationRow;
     if (row.status === "applied" || row.status === "accepted") {
       applicantCountByJob.set(row.job_id, (applicantCountByJob.get(row.job_id) ?? 0) + 1);
+      const applicants = applicantIdsByJob.get(row.job_id) ?? [];
+      applicants.push(row.nurse_user_id);
+      applicantIdsByJob.set(row.job_id, applicants);
+      allApplicantIds.add(row.nurse_user_id);
     }
     if (row.status === "accepted" && !acceptedNurseByJob.has(row.job_id)) {
       acceptedNurseByJob.set(row.job_id, row.nurse_user_id);
     }
   }
 
+  const { data: nurseProfiles, error: nurseProfileError } =
+    allApplicantIds.size > 0
+      ? await supabaseAdmin
+          .from("nurse_profiles")
+          .select("nurse_id,verification_status")
+          .in("nurse_id", Array.from(allApplicantIds))
+      : { data: [], error: null };
+
+  if (nurseProfileError) {
+    return adminJson(request, { error: "Unable to load jobs" }, { status: 400 });
+  }
+
+  const approvedApplicantIds = new Set(
+    ((nurseProfiles ?? []) as NurseProfileRow[])
+      .filter((profile) => profile.verification_status === "approved")
+      .map((profile) => profile.nurse_id)
+  );
+
+  const { data: auditEvents, error: auditError } = await supabaseAdmin
+    .from("admin_audit_logs")
+    .select("entity_id,created_at")
+    .eq("entity_type", "job")
+    .in("entity_id", jobIds)
+    .order("created_at", { ascending: false })
+    .limit(500);
+
+  if (auditError) {
+    return adminJson(request, { error: "Unable to load jobs" }, { status: 400 });
+  }
+
+  const latestAuditByJob = new Map<string, string>();
+  for (const event of (auditEvents ?? []) as AuditRow[]) {
+    if (event.entity_id && event.created_at && !latestAuditByJob.has(event.entity_id)) {
+      latestAuditByJob.set(event.entity_id, event.created_at);
+    }
+  }
+
   const patientIds = (jobs ?? [])
     .map((job: JobRow) => job.patient_user_id)
     .filter(Boolean) as string[];
-  const nurseIds = Array.from(new Set(Array.from(acceptedNurseByJob.values()).filter(Boolean)));
+  const nurseIds = Array.from(
+    new Set(
+      (jobs ?? [])
+        .map((job: JobRow) => job.assigned_nurse_user_id ?? acceptedNurseByJob.get(job.id))
+        .filter(Boolean) as string[]
+    )
+  );
   const allIds = Array.from(new Set([...patientIds, ...nurseIds]));
 
-  const { data: profiles, error: profileError } = await supabaseAdmin
-    .from("profiles")
-    .select("id,full_name")
-    .in("id", allIds);
+  const { data: profiles, error: profileError } =
+    allIds.length > 0
+      ? await supabaseAdmin
+          .from("profiles")
+          .select("id,full_name")
+          .in("id", allIds)
+      : { data: [], error: null };
 
   if (profileError) {
     return adminJson(request, { error: "Unable to load jobs" }, { status: 400 });
@@ -80,7 +142,10 @@ export async function GET(request: NextRequest) {
   }));
 
   const merged = (jobs ?? []).map((job: JobRow) => {
-    const nurseId = acceptedNurseByJob.get(job.id) ?? null;
+    const nurseId = job.assigned_nurse_user_id ?? acceptedNurseByJob.get(job.id) ?? null;
+    const approvedApplicantCount = (applicantIdsByJob.get(job.id) ?? []).filter((nurseId) =>
+      approvedApplicantIds.has(nurseId)
+    ).length;
     return {
       id: job.id,
       status: job.status,
@@ -92,8 +157,12 @@ export async function GET(request: NextRequest) {
       start_time: job.start_time ?? null,
       hourly_rate: job.hourly_rate ?? null,
       created_at: job.created_at,
+      updated_at: job.updated_at ?? null,
+      last_activity_at: latestAuditByJob.get(job.id) ?? job.updated_at ?? job.created_at,
+      approved_applicant_count: approvedApplicantCount,
       applicant_count: applicantCountByJob.get(job.id) ?? 0,
       patient_name: identityLabels.get(job.patient_user_id ?? "") ?? null,
+      nurse_user_id: nurseId,
       nurse_name: nurseId ? identityLabels.get(nurseId) ?? null : null
     };
   });
