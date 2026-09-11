@@ -67,3 +67,73 @@ export function defaultAvailabilityWindow(now = new Date()) {
   const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
   return { start, end };
 }
+
+export type VisitDutyChecklistInput = {
+  start_time?: string | null;
+  logistics?: {
+    transportation_mode?: string | null;
+    return_plan?: string | null;
+    mobility_aids?: string[] | null;
+    mobility_notes?: string | null;
+    onsite_contact_name?: string | null;
+    arrival_instructions?: string | null;
+  } | null;
+};
+
+export type VisitDutyChecklistSection = {
+  title: string;
+  items: string[];
+};
+
+export function buildVisitDutyChecklist(job: VisitDutyChecklistInput): VisitDutyChecklistSection[] {
+  const logistics = job.logistics;
+  const needsTransportPlan =
+    !logistics?.transportation_mode || logistics.transportation_mode === "not_arranged";
+  const needsReturnPlan = !logistics?.return_plan || logistics.return_plan === "not_arranged";
+  const mobility = [
+    ...(logistics?.mobility_aids ?? []),
+    logistics?.mobility_notes ?? ""
+  ].filter(Boolean);
+
+  return [
+    {
+      title: "Before pickup or arrival",
+      items: [
+        job.start_time
+          ? "Confirm the appointment time, travel window, and expected arrival buffer."
+          : "Confirm the appointment time with operations before starting travel.",
+        logistics?.arrival_instructions
+          ? "Review residence access instructions before leaving."
+          : "Ask operations for missing residence or facility access instructions.",
+        needsTransportPlan
+          ? "Clarify who is responsible for transportation before the visit begins."
+          : "Confirm the outbound transportation plan and pickup handoff.",
+        needsReturnPlan
+          ? "Clarify the return or family pickup plan before leaving the patient."
+          : "Confirm the return plan before the appointment ends."
+      ]
+    },
+    {
+      title: "At the hospital or appointment",
+      items: [
+        "Stay with the patient through check-in, waiting, appointment movement, and handoff points unless operations documents otherwise.",
+        "Help the patient navigate the facility, communicate practical needs, and keep family or approved contacts updated through NurseBridges.",
+        mobility.length
+          ? "Prepare for the documented mobility support and walking pace."
+          : "Assess practical mobility needs on arrival and escalate if support requirements are higher than expected.",
+        logistics?.onsite_contact_name
+          ? "Coordinate with the listed on-site contact when needed."
+          : "Use operations messaging if an on-site contact is needed."
+      ]
+    },
+    {
+      title: "Close-out and report",
+      items: [
+        "Record each required checkpoint in order so dispatch and family updates stay accurate.",
+        "Document practical outcomes: arrival, appointment progress, transportation outcome, handoff, and follow-up tasks.",
+        "Do not enter diagnoses, full medical history, policy numbers, payment details, or access codes in the report.",
+        "Submit the visit report before marking care complete."
+      ]
+    }
+  ];
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { defaultAvailabilityWindow, groupAssignedJobs, nextVisitCheckpoint, nurseReadiness, partitionNurseJobs, validateAvailabilityWindow } from "../src/workspace";
+import { buildVisitDutyChecklist, defaultAvailabilityWindow, groupAssignedJobs, nextVisitCheckpoint, nurseReadiness, partitionNurseJobs, validateAvailabilityWindow } from "../src/workspace";
 
 test("nurse readiness never exposes opportunities before approval", () => {
   assert.deepEqual(nurseReadiness(null), { ready: false, next: "profile" });
@@ -49,4 +49,35 @@ test("assigned visits are grouped into today, upcoming, and scheduling attention
   assert.deepEqual(groups.today.map((job) => job.id), ["today"]);
   assert.deepEqual(groups.upcoming.map((job) => job.id), ["upcoming"]);
   assert.deepEqual(groups.needsScheduling.map((job) => job.id), ["past", "missing"]);
+});
+
+test("visit duty checklist explains hospital accompaniment and close-out responsibilities", () => {
+  const checklist = buildVisitDutyChecklist({
+    start_time: "2026-08-21T15:00:00.000Z",
+    logistics: {
+      transportation_mode: "medical_transport",
+      return_plan: "round_trip",
+      mobility_aids: ["walker"],
+      mobility_notes: "Slow pace",
+      onsite_contact_name: "Daughter",
+      arrival_instructions: "Meet in lobby"
+    }
+  });
+
+  assert.equal(checklist.length, 3);
+  assert.equal(checklist[1]?.title, "At the hospital or appointment");
+  assert.ok(checklist[1]?.items.some((item) => item.includes("check-in")));
+  assert.ok(checklist[2]?.items.some((item) => item.includes("Submit the visit report")));
+});
+
+test("visit duty checklist calls out missing transportation and return plans", () => {
+  const checklist = buildVisitDutyChecklist({
+    logistics: {
+      transportation_mode: "not_arranged",
+      return_plan: "not_arranged"
+    }
+  });
+
+  assert.ok(checklist[0]?.items.some((item) => item.includes("responsible for transportation")));
+  assert.ok(checklist[0]?.items.some((item) => item.includes("return or family pickup plan")));
 });
