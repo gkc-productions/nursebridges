@@ -1219,6 +1219,20 @@ export default function App({ product = "patient" }: { product?: MobileProductId
     setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 120);
   }
 
+  function scrollToRequestCardStart(animated = true) {
+    const requestCardY = requestCardYRef.current;
+    if (requestCardY === null) return;
+    scrollViewRef.current?.scrollTo({ y: Math.max(requestCardY - 12, 0), animated });
+  }
+
+  function moveRequestStep(nextStep: RequestStep) {
+    setRequestPicker(null);
+    setError(null);
+    setRequestStep(nextStep);
+    setTimeout(() => scrollToRequestCardStart(), 80);
+    setTimeout(() => scrollToRequestCardStart(), 220);
+  }
+
   useEffect(() => {
     if (role !== "patient") return;
 
@@ -1228,9 +1242,7 @@ export default function App({ product = "patient" }: { product?: MobileProductId
         return;
       }
 
-      const requestCardY = requestCardYRef.current;
-      if (requestCardY === null) return;
-      scrollViewRef.current?.scrollTo({ y: Math.max(requestCardY - 12, 0), animated: true });
+      scrollToRequestCardStart();
     }, 120);
 
     return () => clearTimeout(timeout);
@@ -3147,7 +3159,7 @@ export default function App({ product = "patient" }: { product?: MobileProductId
                         <TouchableOpacity
                           accessibilityRole="button"
                           style={styles.requestBackButton}
-                          onPress={() => setRequestStep((requestStep - 1) as RequestStep)}
+                          onPress={() => moveRequestStep((requestStep - 1) as RequestStep)}
                           disabled={actionLoading}
                         >
                           <Text style={styles.requestBackButtonText}>Back</Text>
@@ -3172,8 +3184,7 @@ export default function App({ product = "patient" }: { product?: MobileProductId
                                 return;
                               }
                             }
-                            setError(null);
-                            setRequestStep((requestStep + 1) as RequestStep);
+                            moveRequestStep((requestStep + 1) as RequestStep);
                           }}
                         >
                           <Text style={styles.requestContinueButtonText}>Continue</Text>
