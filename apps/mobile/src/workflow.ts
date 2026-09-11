@@ -117,9 +117,9 @@ export function careRequestStatusLabel(status: string | null | undefined) {
 }
 
 export function careRequestProgressSummary(status: string | null | undefined) {
-  if (status === "open") return "Request received. Waiting for an approved nurse or caregiver.";
-  if (status === "assigned") return "A nurse or caregiver has been assigned.";
-  if (status === "completed") return "Care support is marked complete and saved to the record.";
+  if (status === "open") return "Request received. NurseBridges is reviewing schedule, location, transportation, and nurse availability.";
+  if (status === "assigned") return "Your nurse is assigned. Track visit-day milestones and wait until support is finished before closing.";
+  if (status === "completed") return "Care support is complete. Review the nurse summary, follow-up tasks, and transportation outcome.";
   if (status === "cancelled") return "This request is closed and no longer active.";
   return "Status is being checked.";
 }
@@ -454,8 +454,8 @@ export function formatDate(value: string | null) {
 }
 
 export function formatRate(value: number | null) {
-  if (value === null || value === undefined) return "Care team will confirm";
-  return `Legacy estimate · $${value}/hr`;
+  if (value === null || value === undefined) return "NurseBridges quote pending";
+  return `Estimated quote · $${value}/hr`;
 }
 
 type LogisticsDetail = {

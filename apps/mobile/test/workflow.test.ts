@@ -110,8 +110,8 @@ describe("mobile workflow helpers", () => {
   it("formats job fields without crashing on missing or invalid values", () => {
     assert.equal(formatDate(null), "-");
     assert.equal(formatDate("not a date"), "not a date");
-    assert.equal(formatRate(null), "Care team will confirm");
-    assert.equal(formatRate(40), "Legacy estimate · $40/hr");
+    assert.equal(formatRate(null), "NurseBridges quote pending");
+    assert.equal(formatRate(40), "Estimated quote · $40/hr");
   });
 
   it("uses patient-safe care request copy instead of internal job language", () => {
@@ -120,11 +120,11 @@ describe("mobile workflow helpers", () => {
     assert.equal(careRequestStatusLabel("not_real"), "Status unknown");
     assert.equal(
       careRequestProgressSummary("open"),
-      "Request received. Waiting for an approved nurse or caregiver."
+      "Request received. NurseBridges is reviewing schedule, location, transportation, and nurse availability."
     );
     assert.equal(
       careRequestProgressSummary("completed"),
-      "Care support is marked complete and saved to the record."
+      "Care support is complete. Review the nurse summary, follow-up tasks, and transportation outcome."
     );
     assert.equal(patientEmptyStateCopy(), "No care requests yet. Submit one to start the closed-beta workflow.");
     assert.equal(nurseEmptyStateCopy(true), "No open care requests are available right now.");
@@ -256,10 +256,10 @@ describe("mobile workflow helpers", () => {
 
     assert.equal(detail.title, "Post-op check in");
     assert.equal(detail.status, "Assigned");
-    assert.equal(detail.summary, "A nurse or caregiver has been assigned.");
+    assert.equal(detail.summary, "Your nurse is assigned. Track visit-day milestones and wait until support is finished before closing.");
     assert.equal(detail.assignedCaregiver, "Avery Nurse");
     assert.notEqual(detail.start, "-");
-    assert.equal(detail.rate, "Legacy estimate · $45/hr");
+    assert.equal(detail.rate, "Estimated quote · $45/hr");
     assert.equal(detail.location, "123 Test Street");
     assert.equal(detail.relatedUpdates, 2);
     assert.equal(detail.canCancel, true);
@@ -334,13 +334,13 @@ describe("mobile workflow helpers", () => {
 
     assert.equal(detail.title, "Appointment support");
     assert.equal(detail.status, "Open");
-    assert.equal(detail.summary, "Request received. Waiting for an approved nurse or caregiver.");
+    assert.equal(detail.summary, "Request received. NurseBridges is reviewing schedule, location, transportation, and nurse availability.");
     assert.equal(detail.applicationState, "No application yet");
     assert.equal(detail.canApply, true);
     assert.equal(detail.canComplete, false);
     assert.equal(detail.assignedToYou, false);
     assert.notEqual(detail.start, "-");
-    assert.equal(detail.rate, "Legacy estimate · $40/hr");
+    assert.equal(detail.rate, "Estimated quote · $40/hr");
     assert.equal(detail.location, "Service area not provided");
     assert.equal(detail.description, "Help getting to an appointment.");
   });
