@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import type { Session } from "@supabase/supabase-js";
 import { ApiRequestError, apiFetch, apiPublicFetch, formatApiErrorMessage } from "../src/api";
+import { expiredSessionMessage, isInvalidRefreshTokenError } from "../src/authRecovery";
 
 const originalFetch = globalThis.fetch;
 const originalDateNow = Date.now;
@@ -106,5 +107,15 @@ describe("mobile API helper", () => {
     assert.equal(sentHeaders.has("Authorization"), false);
     assert.match(sentHeaders.get("x-request-id") ?? "", /^mobile-/);
     assert.equal(sentHeaders.get("Content-Type"), "application/json");
+  });
+
+  it("recognizes stale Supabase refresh-token sessions as recoverable auth state", () => {
+    assert.equal(
+      isInvalidRefreshTokenError(new Error("AuthApiError: Invalid Refresh Token: Refresh Token Not Found")),
+      true
+    );
+    assert.equal(isInvalidRefreshTokenError("Refresh token not found"), true);
+    assert.equal(isInvalidRefreshTokenError(new Error("Network down")), false);
+    assert.match(expiredSessionMessage, /sign in again/i);
   });
 });

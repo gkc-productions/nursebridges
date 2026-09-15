@@ -21,6 +21,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiFetch, apiPublicFetch, formatApiErrorMessage } from "./src/api";
+import { expiredSessionMessage, isInvalidRefreshTokenError } from "./src/authRecovery";
 import { loadApiConfig } from "./src/env";
 import {
   getNurseWorkspaceTitle,
@@ -1415,14 +1416,27 @@ export default function App() {
         return;
       }
 
-      const [apiConfig, sessionResult] = await Promise.all([
-        loadApiConfig(),
-        supabase.auth.getSession()
-      ]);
+      const apiConfig = await loadApiConfig();
+
+      let restoredSession: Session | null = null;
+      try {
+        const sessionResult = await supabase.auth.getSession();
+        restoredSession = sessionResult.data.session ?? null;
+      } catch (err) {
+        if (isInvalidRefreshTokenError(err)) {
+          await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+          if (active) {
+            setEntryScreen("signin");
+            setNotice(expiredSessionMessage);
+          }
+        } else if (active) {
+          setError("Unable to restore your secure session.");
+        }
+      }
 
       if (!active) return;
       setBaseUrl(apiConfig.baseUrl);
-      setSession(sessionResult.data.session ?? null);
+      setSession(restoredSession);
       setBootLoading(false);
     }
 
