@@ -35,9 +35,7 @@ import {
 import { addForegroundNotificationListener, registerForPushNotificationsAsync } from "./src/push";
 import {
   canUseMobileProduct,
-  nurseProductAccessMessage,
-  patientProductAccessMessage,
-  type MobileProductId
+  patientProductAccessMessage
 } from "./src/product";
 import { getSupabaseClient } from "./src/supabase";
 import { lightColors, type ThemeColors } from "./src/theme";
@@ -143,7 +141,6 @@ const emptyVisitReportDraft: VisitReportDraft = {
 let colors: ThemeColors = lightColors;
 let styles = createStyles(colors);
 const patientBrandMark = require("./assets/brand/nursebridge-mark.png");
-const nurseBrandMark = require("../nurse/assets/brand/nursebridges-care-mark.png");
 
 function getUploadErrorMessage(message: string | undefined) {
   const text = message ?? "";
@@ -956,7 +953,7 @@ function NurseWorkspaceHeader({
       <View style={styles.nurseWorkspaceBrandRow}>
         <View style={styles.nurseWorkspaceIdentity}>
           <View style={styles.nurseWorkspaceLogoWrap}>
-            <Image source={nurseBrandMark} style={styles.nurseWorkspaceLogo} />
+            <Image source={patientBrandMark} style={styles.nurseWorkspaceLogo} />
           </View>
           <View style={styles.flex}>
             <Text style={styles.nurseWorkspaceBrand}>NurseBridges Care</Text>
@@ -1156,10 +1153,9 @@ function ChoiceGroup<T extends string>({
   );
 }
 
-export default function App({ product = "patient" }: { product?: MobileProductId }) {
+export default function App() {
   colors = lightColors;
   styles = createStyles(colors);
-  const isNurseProduct = product === "nurse";
   const supabase = useMemo(() => getSupabaseClient(), []);
   const [baseUrl, setBaseUrl] = useState("");
   const [session, setSession] = useState<Session | null>(null);
@@ -2280,10 +2276,10 @@ export default function App({ product = "patient" }: { product?: MobileProductId
     return (
       <SafeAreaView style={styles.centered}>
         <Animated.View style={[styles.splashMark, { opacity: splashOpacity, transform: [{ scale: splashScale }] }]}>
-          <Image source={isNurseProduct ? nurseBrandMark : patientBrandMark} style={styles.splashImage} />
+          <Image source={patientBrandMark} style={styles.splashImage} />
         </Animated.View>
-        <Text style={styles.splashName}>{isNurseProduct ? "NurseBridges Care" : "NurseBridges"}</Text>
-        <Text style={styles.meta}>{isNurseProduct ? "Your workday, connected." : "Care is on the way."}</Text>
+        <Text style={styles.splashName}>NurseBridges</Text>
+        <Text style={styles.meta}>Care is on the way.</Text>
       </SafeAreaView>
     );
   }
@@ -2296,17 +2292,15 @@ export default function App({ product = "patient" }: { product?: MobileProductId
     );
   }
 
-  if (session && role && !canUseMobileProduct(product, role)) {
+  if (session && role && !canUseMobileProduct("patient", role)) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.productGate}>
-          <Image source={isNurseProduct ? nurseBrandMark : patientBrandMark} style={styles.productGateLogo} />
+          <Image source={patientBrandMark} style={styles.productGateLogo} />
           <Text style={styles.eyebrow}>Account destination</Text>
-          <Text style={styles.productGateTitle}>
-            You’re signed in to the {isNurseProduct ? "Care" : "Patient"} app
-          </Text>
+          <Text style={styles.productGateTitle}>You’re signed in to the Patient app</Text>
           <Text style={styles.productGateBody}>
-            {isNurseProduct ? nurseProductAccessMessage(role) : patientProductAccessMessage(role)}
+            {patientProductAccessMessage(role)}
           </Text>
           <Text style={styles.productGateHint}>
             Your account and data are unchanged. Sign out here, then use the correct NurseBridges product.
@@ -2345,46 +2339,36 @@ export default function App({ product = "patient" }: { product?: MobileProductId
           <View style={styles.loginShell}>
             <View style={styles.loginHero}>
               <View style={styles.loginTopRow}>
-                <Image source={isNurseProduct ? nurseBrandMark : patientBrandMark} style={styles.loginLogo} />
+                <Image source={patientBrandMark} style={styles.loginLogo} />
               </View>
-              <Text style={styles.loginBrandName}>{isNurseProduct ? "NurseBridges Care" : "NurseBridges"}</Text>
-              <Text style={styles.loginHeroTitle}>
-                {isNurseProduct ? "Care work, clearly organized." : "Care coordination that feels clear."}
-              </Text>
+              <Text style={styles.loginBrandName}>NurseBridges</Text>
+              <Text style={styles.loginHeroTitle}>Care coordination that feels clear.</Text>
               <Text style={styles.loginHeroBody}>
-                {isNurseProduct
-                  ? "Manage opportunities, credentials, assigned visits, and updates in one professional workspace."
-                  : "Request trusted support, follow every update, and keep the people you care about informed."}
+                Request trusted support, follow every update, and keep the people you care about informed.
               </Text>
             </View>
             {error ? <ErrorNotice message={error} onCopy={copyErrorDetails} /> : null}
 
             {entryScreen === "welcome" ? (
               <View style={styles.loginCard}>
-                <Text style={styles.eyebrow}>{isNurseProduct ? "Nurses and caregivers" : "Patient and family"}</Text>
-                <Text style={styles.loginTitle}>
-                  {isNurseProduct ? "Your care-work companion" : "Start with what you need"}
-                </Text>
+                <Text style={styles.eyebrow}>Patient and family</Text>
+                <Text style={styles.loginTitle}>Start with what you need</Text>
                 <Text style={styles.sectionIntro}>
-                  {isNurseProduct
-                    ? "Return to your invited professional account or review how closed-beta access works."
-                    : "Join the closed beta or return to an existing NurseBridges account."}
+                  Join the closed beta or return to an existing NurseBridges account.
                 </Text>
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.entryPrimaryButton}
-                  onPress={() => showEntryScreen(isNurseProduct ? "signin" : "start")}
+                  onPress={() => showEntryScreen("start")}
                 >
-                  <Text style={styles.entryPrimaryButtonText}>{isNurseProduct ? "Sign in" : "Get started"}</Text>
+                  <Text style={styles.entryPrimaryButtonText}>Get started</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.entrySecondaryButton}
-                  onPress={() => showEntryScreen(isNurseProduct ? "start" : "signin")}
+                  onPress={() => showEntryScreen("signin")}
                 >
-                  <Text style={styles.entrySecondaryButtonText}>
-                    {isNurseProduct ? "How professional access works" : "Sign in"}
-                  </Text>
+                  <Text style={styles.entrySecondaryButtonText}>Sign in</Text>
                 </TouchableOpacity>
                 <Text style={styles.loginSafety}>Not for emergencies. For urgent needs, contact local emergency services.</Text>
               </View>
@@ -2395,31 +2379,25 @@ export default function App({ product = "patient" }: { product?: MobileProductId
                 <TouchableOpacity accessibilityRole="button" onPress={() => showEntryScreen("welcome")}>
                   <Text style={styles.backLink}>‹ Back</Text>
                 </TouchableOpacity>
-                <Text style={styles.eyebrow}>{isNurseProduct ? "Professional access" : "Closed beta access"}</Text>
-                <Text style={styles.loginTitle}>
-                  {isNurseProduct ? "Invitation, verification, activation" : "How would you like to continue?"}
-                </Text>
+                <Text style={styles.eyebrow}>Closed beta access</Text>
+                <Text style={styles.loginTitle}>How would you like to continue?</Text>
                 <Text style={styles.sectionIntro}>
-                  {isNurseProduct
-                    ? "NurseBridges Care is invitation-only during this beta. Sign in, complete requested credential steps, and wait for activation before opportunities become available."
-                    : "Invitations unlock an existing account. New patients and families can request early access without sharing care details."}
+                  Invitations unlock an existing account. New patients and families can request early access without sharing care details.
                 </Text>
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.entryPrimaryButton}
                   onPress={() => showEntryScreen("signin")}
                 >
-                  <Text style={styles.entryPrimaryButtonText}>
-                    {isNurseProduct ? "Continue to professional sign in" : "I have an invitation"}
-                  </Text>
+                  <Text style={styles.entryPrimaryButtonText}>I have an invitation</Text>
                 </TouchableOpacity>
-                {!isNurseProduct ? <TouchableOpacity
+                <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.entrySecondaryButton}
                   onPress={() => showEntryScreen("access")}
                 >
                   <Text style={styles.entrySecondaryButtonText}>Request early access</Text>
-                </TouchableOpacity> : null}
+                </TouchableOpacity>
               </View>
             ) : null}
 
@@ -2428,10 +2406,10 @@ export default function App({ product = "patient" }: { product?: MobileProductId
                 <TouchableOpacity accessibilityRole="button" onPress={() => showEntryScreen("welcome")}>
                   <Text style={styles.backLink}>‹ Back</Text>
                 </TouchableOpacity>
-                <Text style={styles.eyebrow}>{isNurseProduct ? "Secure professional access" : "Secure patient access"}</Text>
+                <Text style={styles.eyebrow}>Secure patient access</Text>
                 <Text style={styles.loginTitle}>Welcome back</Text>
                 <Text style={styles.sectionIntro}>
-                  Sign in with the account from your {isNurseProduct ? "NurseBridges Care" : "NurseBridges"} invitation.
+                  Sign in with the account from your NurseBridges invitation.
                 </Text>
                 <Text style={styles.inputLabel}>Email</Text>
                 <TextInput
@@ -2479,7 +2457,7 @@ export default function App({ product = "patient" }: { product?: MobileProductId
               </View>
             ) : null}
 
-            {entryScreen === "access" && !isNurseProduct ? (
+            {entryScreen === "access" ? (
               <View style={styles.loginCard}>
                 <TouchableOpacity accessibilityRole="button" onPress={() => showEntryScreen("start")}>
                   <Text style={styles.backLink}>‹ Back</Text>
