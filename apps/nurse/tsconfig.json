@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["index.js", "app.config.ts", "../mobile/App.tsx", "../mobile/src/**/*.ts"]
+  "include": ["index.js", "app.config.ts", "App.tsx", "src/**/*.ts"]
 }

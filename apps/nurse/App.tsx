@@ -1,5 +1,5 @@
 import "react-native-url-polyfill/auto";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -7,7 +7,7 @@ import * as DocumentPicker from "expo-document-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { api, apiBaseUrl } from "./src/api";
 import { hasSupabaseConfig, supabase } from "./src/supabase";
-import { buildVisitDutyChecklist, defaultAvailabilityWindow, groupAssignedJobs, nextVisitCheckpoint, partitionNurseJobs, validateAvailabilityWindow, type AvailabilityWindowInput } from "./src/workspace";
+import { buildVisitDutyChecklist, defaultAvailabilityWindow, groupAssignedJobs, nextVisitCheckpoint, partitionNurseJobs, validateAvailabilityWindow, visitDraftPolicy, type AvailabilityWindowInput } from "./src/workspace";
 
 const brand = require("./assets/brand/nursebridges-care-mark.png");
 type Tab = "home" | "opportunities" | "schedule" | "messages" | "account";
@@ -143,6 +143,7 @@ export default function App() {
   const [availabilityPicker, setAvailabilityPicker] = useState<"start" | "end" | null>(null);
   const [opportunityQuery, setOpportunityQuery] = useState("");
   const [reportDirty, setReportDirty] = useState(false);
+  const visitLoading = useRef(false);
 
   const load = useCallback(async (activeSession: Session) => {
     const me = await api<{ role: string }>(activeSession, "/me");
@@ -178,13 +179,49 @@ export default function App() {
   const refresh = async () => { if (!session) return; setRefreshing(true); setError(null); try { await load(session); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to refresh."); } finally { setRefreshing(false); } };
   const signIn = async () => { if (!supabase) return; setBusy(true); setError(null); const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (signInError) setError(signInError.message); setBusy(false); };
 
-  const loadVisit = async (job: Job) => { if (!session) return; setSelectedJob(job); setError(null); try { const [data, messages] = await Promise.all([api<Visit>(session, `/jobs/${job.id}/visit`), api<{ messages: JobMessage[] }>(session, `/jobs/${job.id}/messages`)]); setVisit(data); setJobMessages(messages.messages); setSummary(data.report?.visit_summary ?? ""); setInstructions(data.report?.provider_instructions ?? ""); setFollowUp(data.report?.follow_up_tasks ?? ""); setTransportOutcome(data.report?.transportation_outcome ?? ""); setReportDirty(false); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to open the visit workspace."); } };
+  const loadVisit = async (job: Job, reportSaved = false) => {
+    if (!session || visitLoading.current) return;
+    const draftPolicy = visitDraftPolicy(selectedJob?.id ?? null, job.id, reportDirty, messageDraft);
+    if (draftPolicy === "blocked") {
+      setError("Save your visit report and send or clear your message before opening another visit.");
+      return;
+    }
+    visitLoading.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const [data, messages] = await Promise.all([
+        api<Visit>(session, `/jobs/${job.id}/visit`),
+        api<{ messages: JobMessage[] }>(session, `/jobs/${job.id}/messages`)
+      ]);
+      // Publish the new visit only after both requests succeed, keeping its details together.
+      if (selectedJob?.id !== job.id) {
+        setArrivalPin("");
+        setMessageDraft("");
+      }
+      setSelectedJob(job);
+      setVisit(data);
+      setJobMessages(messages.messages);
+      if (draftPolicy !== "preserve" || reportSaved) {
+        setSummary(data.report?.visit_summary ?? "");
+        setInstructions(data.report?.provider_instructions ?? "");
+        setFollowUp(data.report?.follow_up_tasks ?? "");
+        setTransportOutcome(data.report?.transportation_outcome ?? "");
+        setReportDirty(false);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to open the visit workspace.");
+    } finally {
+      visitLoading.current = false;
+      setBusy(false);
+    }
+  };
   const sendMessage = async () => { if (!session || !selectedJob || !messageDraft.trim()) return; setBusy(true); setError(null); try { await api(session, `/jobs/${selectedJob.id}/messages`, { method: "POST", body: JSON.stringify({ body: messageDraft.trim() }) }); setMessageDraft(""); const messages = await api<{ messages: JobMessage[] }>(session, `/jobs/${selectedJob.id}/messages`); setJobMessages(messages.messages); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to send the coordination message."); } finally { setBusy(false); } };
   const apply = async (job: Job) => { if (!session) return; setBusy(true); try { await api(session, `/jobs/${job.id}/apply`, { method: "POST", body: JSON.stringify({ note: "Available and interested through NurseBridges Care." }) }); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to apply."); } finally { setBusy(false); } };
   const recordCheckpoint = async (eventType: string) => { if (!session || !selectedJob) return; setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/visit/events`, { method: "POST", body: JSON.stringify({ event_type: eventType }) }); await loadVisit(selectedJob); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to record checkpoint."); } finally { setBusy(false); } };
   const verifyPin = async () => { if (!session || !selectedJob) return; setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/arrival-pin/verify`, { method: "POST", body: JSON.stringify({ pin: arrivalPin }) }); setArrivalPin(""); Alert.alert("Arrival confirmed", "The patient-provided PIN was verified."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to verify arrival."); } finally { setBusy(false); } };
-  const saveReport = async (status: "draft" | "submitted") => { if (!session || !selectedJob) return; setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/visit/report`, { method: "PUT", body: JSON.stringify({ status, visit_summary: summary, provider_instructions: instructions, follow_up_tasks: followUp, transportation_outcome: transportOutcome }) }); await loadVisit(selectedJob); setReportDirty(false); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save report."); } finally { setBusy(false); } };
-  const completeVisit = async () => { if (!session || !selectedJob) return; setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/complete`, { method: "PATCH" }); setSelectedJob(null); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to complete care."); } finally { setBusy(false); } };
+  const saveReport = async (status: "draft" | "submitted") => { if (!session || !selectedJob) return; setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/visit/report`, { method: "PUT", body: JSON.stringify({ status, visit_summary: summary, provider_instructions: instructions, follow_up_tasks: followUp, transportation_outcome: transportOutcome }) }); await loadVisit(selectedJob, true); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save report."); } finally { setBusy(false); } };
+  const completeVisit = async () => { if (!session || !selectedJob) return; if (reportDirty || messageDraft.trim()) { setError("Save and submit your report changes and send or clear your message before completing care."); return; } setBusy(true); try { await api(session, `/jobs/${selectedJob.id}/complete`, { method: "PATCH" }); setSelectedJob(null); setArrivalPin(""); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to complete care."); } finally { setBusy(false); } };
   const saveProfile = async () => { if (!session) return; setBusy(true); try { await api(session, "/nurse/workspace/profile", { method: "PUT", body: JSON.stringify({ professional_summary: professionalSummary, years_experience: years ? Number(years) : undefined, service_radius_miles: radius ? Number(radius) : undefined, availability_status: workspace?.profile?.availability_status ?? "unavailable", onboarding_step: "availability" }) }); await refresh(); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save profile."); } finally { setBusy(false); } };
   const addAvailabilityWindow = () => {
     const candidate: AvailabilityWindow = {

@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { visitDraftPolicy } from "../src/workspace";
+
+test("checkpoint refresh keeps unfinished report and allows same-visit messaging", () => {
+  assert.equal(visitDraftPolicy("visit-a", "visit-a", true, ""), "preserve");
+  assert.equal(visitDraftPolicy("visit-a", "visit-a", true, "Unsent message"), "preserve");
+  assert.equal(visitDraftPolicy("visit-a", "visit-a", false, "Unsent message"), "replace");
+});
+
+test("another visit cannot receive an unfinished report or coordination message", () => {
+  assert.equal(visitDraftPolicy("visit-a", "visit-b", true, ""), "blocked");
+  assert.equal(visitDraftPolicy("visit-a", "visit-b", false, "Unsent message"), "blocked");
+  assert.equal(visitDraftPolicy("visit-a", "visit-b", false, "  "), "replace");
+  assert.equal(visitDraftPolicy(null, "visit-b", false, ""), "replace");
+});
 import { buildVisitDutyChecklist, defaultAvailabilityWindow, groupAssignedJobs, nextVisitCheckpoint, nurseReadiness, partitionNurseJobs, validateAvailabilityWindow } from "../src/workspace";
 
 test("nurse readiness never exposes opportunities before approval", () => {

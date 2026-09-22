@@ -63,3 +63,14 @@ Status: implementation complete in the consolidation checkout. Production migrat
 - After deployment, run role-specific smoke tests for availability replacement, supervisor bootstrap/final-supervisor protection, recurring-care transitions, service recovery, and the locked finance ledger.
 - Install the signed patient and nurse artifacts in place on an available iPhone and verify the new native date/time picker and core signed-in/signed-out flows.
 - Payments, payouts, cards, archives, App Store/TestFlight uploads, and production money movement remain intentionally disabled and outside this implementation checkpoint.
+
+## Nurse visit workspace hardening — 2026-09-22
+
+- Checkpoint refreshes preserve unfinished report text for the selected visit.
+- Opening another visit is blocked until report changes are saved and an unsent coordination message is sent or cleared.
+- A new visit and its messages are published together after both reads succeed; failed reads retain the previous workspace. Successful switches clear the previous arrival PIN.
+- Completing care checks for unsaved report changes and unsent messages before sending the completion request.
+- Corrected the nurse TypeScript configuration to include its own `App.tsx` and `src` instead of the patient application's files.
+- Nurse typecheck passed; all 10 nurse tests passed, including draft-preservation and cross-visit draft guards.
+- Local toolchain inspection: macOS 27.0 (26A428), Xcode 27.0 (27A5218g), selected developer directory `/Applications/Xcode-beta.app/Contents/Developer`.
+- These changes have not been verified on a device or deployed. Unsaved report text remains in memory; nurses must use Save draft to persist it before closing the app.

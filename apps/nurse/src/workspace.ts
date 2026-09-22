@@ -1,5 +1,11 @@
 export const visitCheckpointOrder = ["pre_visit_confirmed", "en_route", "arrived", "patient_met", "facility_check_in", "appointment_started", "appointment_ended", "return_started", "patient_handoff", "visit_completed"] as const;
 
+export function visitDraftPolicy(currentJobId: string | null, nextJobId: string, reportDirty: boolean, messageDraft: string) {
+  if (currentJobId === nextJobId) return reportDirty ? "preserve" : "replace";
+  if (currentJobId && (reportDirty || messageDraft.trim())) return "blocked";
+  return "replace";
+}
+
 export function nextVisitCheckpoint(events: Array<{ event_type: string }>) {
   return visitCheckpointOrder.find((checkpoint) => !events.some((event) => event.event_type === checkpoint));
 }
