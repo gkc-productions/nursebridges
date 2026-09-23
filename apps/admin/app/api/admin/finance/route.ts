@@ -3,15 +3,16 @@ import { requireAdmin } from "../../../../lib/adminAuth";
 import { writeAdminAuditLog } from "../../../../lib/auditLog";
 import { adminJson } from "../../../../lib/requestId";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
+import { hasOperationsAccess } from "../../../../lib/operationsAccess";
 
 const ledgerEnabled = process.env.COMMERCIAL_LEDGER_ENABLED === "true";
 
 async function canAccessFinance(adminUserId: string) {
-  const [{ count }, { data: member }] = await Promise.all([
-    supabaseAdmin.from("admin_team_members").select("admin_user_id", { count: "exact", head: true }).eq("active", true),
+  const [roster, member] = await Promise.all([
+    supabaseAdmin.from("admin_team_members").select("admin_user_id", { count: "exact", head: true }),
     supabaseAdmin.from("admin_team_members").select("operations_role,active").eq("admin_user_id", adminUserId).maybeSingle()
   ]);
-  return (count ?? 0) === 0 || Boolean(member?.active && ["finance", "supervisor"].includes(member.operations_role));
+  return hasOperationsAccess(roster, member, ["finance", "supervisor"]);
 }
 
 export async function GET(request: NextRequest) {

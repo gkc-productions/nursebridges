@@ -3,15 +3,7 @@ import { requireAdmin } from "../../../../../lib/adminAuth";
 import { writeAdminAuditLog } from "../../../../../lib/auditLog";
 import { adminJson } from "../../../../../lib/requestId";
 import { supabaseAdmin } from "../../../../../lib/supabaseAdmin";
-
-const transitions: Record<string, string[]> = {
-  draft: ["pending_review", "cancelled"],
-  pending_review: ["active", "cancelled"],
-  active: ["paused", "completed", "cancelled"],
-  paused: ["active", "completed", "cancelled"],
-  completed: [],
-  cancelled: []
-};
+import { hasOperationsAccess, canTransitionRecurringPlan } from "../../../../../lib/operationsAccess";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request);
@@ -20,22 +12,24 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const body = await request.json().catch(() => null) as { status?: string } | null;
   const nextStatus = body?.status ?? "";
 
-  const [{ count: configuredCount }, { data: currentMember }, { data: plan }] = await Promise.all([
-    supabaseAdmin.from("admin_team_members").select("admin_user_id", { count: "exact", head: true }).eq("active", true),
+  const [roster, member, planResult] = await Promise.all([
+    supabaseAdmin.from("admin_team_members").select("admin_user_id", { count: "exact", head: true }),
     supabaseAdmin.from("admin_team_members").select("operations_role,active").eq("admin_user_id", auth.user.id).maybeSingle(),
     supabaseAdmin.from("recurring_care_plans").select("*").eq("id", id).maybeSingle()
   ]);
-  if ((configuredCount ?? 0) > 0 && (!currentMember?.active || !["operator", "supervisor"].includes(currentMember.operations_role))) {
+  if (!hasOperationsAccess(roster, member, ["operator", "supervisor"])) {
     return adminJson(request, { error: "Active operator or supervisor role required" }, { status: 403 });
   }
+  if (planResult.error) return adminJson(request, { error: "Unable to verify recurring care plan" }, { status: 503 });
+  const plan = planResult.data;
   if (!plan) return adminJson(request, { error: "Recurring care plan not found" }, { status: 404 });
-  if (!transitions[plan.status]?.includes(nextStatus)) {
+  if (!canTransitionRecurringPlan(plan.status, nextStatus)) {
     return adminJson(request, { error: `Cannot change a ${plan.status} plan to ${nextStatus}` }, { status: 409 });
   }
 
   const { data: updated, error } = await supabaseAdmin.from("recurring_care_plans")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
-    .eq("id", id).eq("status", plan.status).select("*").maybeSingle();
+    .eq("id", id).eq("status", plan.status).eq("updated_at", plan.updated_at).select("*").maybeSingle();
   if (error) return adminJson(request, { error: "Unable to update recurring care plan" }, { status: 400 });
   if (!updated) return adminJson(request, { error: "The plan changed in another session. Refresh and retry." }, { status: 409 });
 
