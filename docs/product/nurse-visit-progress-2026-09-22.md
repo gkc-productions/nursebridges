@@ -21,3 +21,11 @@ Delivery limits:
 - No production database, API deployment, phone installation, or native build was performed for this checkpoint.
 - The shared workflow change requires rebuilding and deploying the API before the updated after-final-checkpoint submission path works against that API.
 - This source review does not establish the live database policy state or a completed end-to-end device test.
+
+## Visit navigation and save acknowledgement
+
+- Selecting a visit replaces the schedule list with its workspace. The messages section likewise shows the selected thread instead of placing it below every assignment.
+- Back/choose-another controls protect unfinished report changes and unsent messages. Closing a clean workspace clears its loaded visit, messages, and arrival PIN.
+- Section navigation starts at the top; opening a different visit resets the scroll position. Checkpoint updates within the same visit retain the existing scroll position.
+- Saving a report uses the report returned by the successful write. It no longer depends on subsequent visit/message reads to acknowledge that save; failed writes keep the local draft.
+- Nurse typecheck and all 12 existing nurse tests passed. Navigation layout and scrolling still need device verification; the helper tests do not exercise native scrolling.
