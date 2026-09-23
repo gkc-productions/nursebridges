@@ -5,12 +5,14 @@ import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
 import {
   ActivityIndicator,
+  AppState,
   Animated,
   Alert,
   Easing,
   Image,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -1206,6 +1208,9 @@ export default function App() {
   const [jobForm, setJobForm] = useState(emptyJobForm);
   const [verificationDocumentType, setVerificationDocumentType] = useState("license");
   const lastAutoLoadKey = useRef<string | null>(null);
+  const [patientRefreshing, setPatientRefreshing] = useState(false);
+  const patientRefreshGeneration = useRef(0);
+  const refreshPatientRef = useRef<() => void>(() => {});
   const scrollViewRef = useRef<ScrollView>(null);
   const requestCardYRef = useRef<number | null>(null);
   const passwordInputRef = useRef<TextInput>(null);
@@ -1562,10 +1567,30 @@ export default function App() {
   }, [patientTab, nurseTab, session?.user.id]);
 
   useEffect(() => {
+    refreshPatientRef.current = () => {
+      if (session && baseUrl && role === "patient") void loadPatientJobs(true);
+    };
+  });
+
+  useEffect(() => {
+    if (!session || !baseUrl || role !== "patient") return;
+    let previousState = AppState.currentState;
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active" && previousState !== "active") refreshPatientRef.current();
+      previousState = nextState;
+    });
+    return () => {
+      subscription.remove();
+      patientRefreshGeneration.current += 1;
+    };
+  }, [baseUrl, role, session?.user.id]);
+
+  useEffect(() => {
     if (!session || !baseUrl) return;
-    const job = role === "nurse" ? selectedJob : role === "patient" ? patientFocusJob : null;
-    const patientVisitUnavailable = role === "patient" && !["assigned", "completed"].includes(job?.status ?? "");
-    if (!job || patientVisitUnavailable || (role === "nurse" && job.assigned_nurse_user_id !== session.user.id)) {
+    // Patient jobs and visit details are refreshed together by loadPatientJobs.
+    if (role === "patient") return;
+    const job = role === "nurse" ? selectedJob : null;
+    if (!job || job.assigned_nurse_user_id !== session.user.id) {
       setVisitEvents([]);
       setVisitReport(null);
       setVisitFeedback(null);
@@ -1606,10 +1631,11 @@ export default function App() {
     return () => subscription.remove();
   }, []);
 
-  async function loadPatientJobs() {
+  async function loadPatientJobs(background = false) {
     if (!session) return;
-
-    setScreenLoading(true);
+    const generation = ++patientRefreshGeneration.current;
+    if (!background) setScreenLoading(true);
+    setPatientRefreshing(true);
     setError(null);
 
     try {
@@ -1617,12 +1643,30 @@ export default function App() {
         apiFetch<JobListResponse>(baseUrl, session, "/jobs"),
         apiFetch<RecurringCarePlanListResponse>(baseUrl, session, "/marketplace/recurring-care").catch(() => ({ plans: [] }))
       ]);
-      setPatientJobs(data.jobs ?? []);
+      const jobs = data.jobs ?? [];
+      const focus = pickPatientFocusJob(jobs);
+      const coordination = focus && ["assigned", "completed"].includes(focus.status)
+        ? await apiFetch<VisitCoordinationResponse>(baseUrl, session, `/jobs/${focus.id}/visit`)
+        : null;
+      if (generation !== patientRefreshGeneration.current) return;
+      setPatientJobs(jobs);
+      setVisitEvents(coordination?.events ?? []);
+      setVisitReport(coordination?.report ?? null);
+      setVisitFeedback(coordination?.feedback ?? null);
+      if (coordination?.feedback) {
+        setFeedbackRating(coordination.feedback.rating);
+        setFeedbackComments(coordination.feedback.comments ?? "");
+        setFeedbackWouldRebook(coordination.feedback.would_rebook);
+        setFeedbackPreferSameNurse(coordination.feedback.prefer_same_nurse);
+      }
       setRecurringCarePlans(recurring.plans ?? []);
     } catch {
-      setError("Unable to load your care requests.");
+      if (generation === patientRefreshGeneration.current) setError("Unable to refresh your care requests. Displayed progress may be out of date. Pull down to try again.");
     } finally {
-      setScreenLoading(false);
+      if (generation === patientRefreshGeneration.current) {
+        setScreenLoading(false);
+        setPatientRefreshing(false);
+      }
     }
   }
 
@@ -2338,6 +2382,7 @@ export default function App() {
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
         ref={scrollViewRef}
+        refreshControl={session && role === "patient" ? <RefreshControl refreshing={patientRefreshing} onRefresh={() => refreshPatientRef.current()} /> : undefined}
         contentContainerStyle={[
           styles.content,
           session && role === "patient" ? styles.patientContent : null,

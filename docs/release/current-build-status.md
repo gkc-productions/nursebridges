@@ -1,5 +1,9 @@
 # Current Build Status
 
+## Latest verified checkpoint — 2026-09-23
+
+See [the September 23 workflow proof](workflow-proof-2026-09-23.md) for the separate nurse/patient iPhone and live admin completion test. Draft persistence, arrival verification, completed status, submitted report visibility, and patient feedback were verified within that synthetic workflow. Patient stale-progress refresh and nurse-screen polish are locally implemented. The next engineering slice is cancellation/interrupted-assignment safety. Authentication-refresh warnings and wider beta gates remain open. Older dated sections below are historical and must not override this newer, scoped evidence.
+
 Twin automation is paused and is not part of the active NurseBridges build workflow.
 
 ## Active Workflow
