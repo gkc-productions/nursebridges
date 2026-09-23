@@ -1,5 +1,18 @@
 export const visitCheckpointOrder = ["pre_visit_confirmed", "en_route", "arrived", "patient_met", "facility_check_in", "appointment_started", "appointment_ended", "return_started", "patient_handoff", "visit_completed"] as const;
 
+export function activeVisitAccess(
+  job: { status: string; assigned_nurse_user_id?: string | null } | undefined,
+  nurseId: string,
+  fresh = true
+) {
+  if (!fresh) return { allowed: false, message: "Assignment status could not be confirmed. Refresh before recording care. Your unsaved text is still here." };
+  if (!job || !nurseId || job.assigned_nurse_user_id !== nurseId) return { allowed: false, message: "This visit is no longer in your assignments. Contact operations; do not continue recording care. Unsaved text remains on this screen only." };
+  if (job.status === "cancelled") return { allowed: false, message: "This visit was cancelled. Do not continue the visit workflow. Contact operations about any unfinished handoff or documentation. Unsaved text remains on this screen only." };
+  if (job.status === "completed") return { allowed: false, message: "This visit is completed. Saving changes is disabled; contact operations if a correction is needed. Unsaved text remains on this screen only." };
+  if (job.status !== "assigned") return { allowed: false, message: "This visit is not an active assignment. Contact operations before proceeding. Your unsaved text is still here." };
+  return { allowed: true, message: "" };
+}
+
 export function visitDraftPolicy(currentJobId: string | null, nextJobId: string, reportDirty: boolean, messageDraft: string) {
   if (currentJobId === nextJobId) return reportDirty ? "preserve" : "replace";
   if (currentJobId && (reportDirty || messageDraft.trim())) return "blocked";

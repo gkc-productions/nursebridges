@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { visitDraftPolicy } from "../src/workspace";
+import { activeVisitAccess, visitDraftPolicy } from "../src/workspace";
 import { requestJson } from "../src/request";
+
+test("cancelled, completed, reassigned, missing and unconfirmed visits cannot accept nurse writes", () => {
+  const job = { status: "assigned", assigned_nurse_user_id: "nurse-a" };
+  assert.equal(activeVisitAccess(job, "nurse-a").allowed, true);
+  for (const status of ["cancelled", "completed", "open", "unknown"]) {
+    const result = activeVisitAccess({ ...job, status }, "nurse-a");
+    assert.equal(result.allowed, false);
+    assert.ok(result.message);
+  }
+  assert.equal(activeVisitAccess(job, "nurse-b").allowed, false);
+  assert.equal(activeVisitAccess(job, "").allowed, false);
+  assert.equal(activeVisitAccess(undefined, "nurse-a").allowed, false);
+  assert.equal(activeVisitAccess(job, "nurse-a", false).allowed, false);
+  // A lifecycle change must not change the same-visit draft preservation policy.
+  assert.equal(visitDraftPolicy("visit-a", "visit-a", true, "Unsent"), "preserve");
+});
 
 test("care requests handle success, upstream errors, cancellation, and timeout without leaking bodies", async () => {
   const originalFetch = globalThis.fetch;
