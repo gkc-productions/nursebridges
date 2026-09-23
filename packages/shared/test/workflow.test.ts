@@ -367,6 +367,10 @@ describe("shared workflow rules", () => {
     assert.equal(canRecordVisitEvent({ jobStatus: "open", eventType: "pre_visit_confirmed" }), false);
     assert.equal(canRecordVisitEvent({ jobStatus: "assigned", eventType: "escalation_requested", previousEventType: "arrived" }), true);
     assert.equal(canSubmitVisitReport({ jobStatus: "assigned", latestEventType: "patient_handoff", visitSummary: "Returned safely." }), true);
+    assert.equal(canSubmitVisitReport({ jobStatus: "assigned", latestEventType: "visit_completed", visitSummary: "Returned safely." }), true);
+    assert.equal(canSubmitVisitReport({ jobStatus: "completed", latestEventType: "visit_completed", visitSummary: "Returned safely." }), false);
+    assert.equal(canSubmitVisitReport({ jobStatus: "cancelled", latestEventType: "patient_handoff", visitSummary: "Returned safely." }), false);
+    assert.equal(canSubmitVisitReport({ jobStatus: "assigned", latestEventType: "visit_completed", visitSummary: "  " }), false);
     assert.equal(canSubmitVisitReport({ jobStatus: "assigned", latestEventType: "appointment_ended", visitSummary: "Not handed off." }), false);
     assert.equal(canSubmitPatientFeedback({ jobStatus: "completed", rating: 5 }), true);
     assert.equal(canSubmitPatientFeedback({ jobStatus: "assigned", rating: 5 }), false);

@@ -10,6 +10,48 @@ export function nextVisitCheckpoint(events: Array<{ event_type: string }>) {
   return visitCheckpointOrder.find((checkpoint) => !events.some((event) => event.event_type === checkpoint));
 }
 
+export const visitCheckpointLabels: Record<(typeof visitCheckpointOrder)[number], string> = {
+  pre_visit_confirmed: "Pre-visit plan confirmed",
+  en_route: "Travel started",
+  arrived: "Arrived at pickup",
+  patient_met: "Patient met",
+  facility_check_in: "Facility check-in complete",
+  appointment_started: "Appointment started",
+  appointment_ended: "Appointment ended",
+  return_started: "Return or handoff travel started",
+  patient_handoff: "Safe patient handoff confirmed",
+  visit_completed: "Visit checkpoints complete"
+};
+
+export function visitReadiness(input: {
+  jobStatus: string;
+  events: Array<{ event_type: string }>;
+  reportStatus?: string | null;
+  reportDirty: boolean;
+  reportFields: string[];
+  messageDraft: string;
+}) {
+  const recorded = new Set(input.events.map((event) => event.event_type));
+  const next = nextVisitCheckpoint(input.events);
+  const handoffDone = visitCheckpointOrder.slice(0, -1).every((step) => recorded.has(step));
+  const reportComplete = input.reportFields.length === 4 && input.reportFields.every((field) => Boolean(field.trim()));
+  const reportSubmitted = input.reportStatus === "submitted" || input.reportStatus === "amended";
+  const blockers: string[] = [];
+  if (input.jobStatus !== "assigned") blockers.push("This visit is no longer an active assignment. Refresh your schedule.");
+  if (next) blockers.push(`Record the remaining checkpoints. Next: ${visitCheckpointLabels[next]}.`);
+  if (!reportComplete) blockers.push("Complete all four report sections, including follow-up ownership and safe handoff.");
+  if (input.reportDirty || !reportSubmitted) blockers.push("Submit the latest report changes.");
+  if (input.messageDraft.trim()) blockers.push("Send or clear your unsent coordination message.");
+  return {
+    next,
+    completedCount: visitCheckpointOrder.filter((step) => recorded.has(step)).length,
+    canSubmit: input.jobStatus === "assigned" && handoffDone && reportComplete,
+    canComplete: blockers.length === 0,
+    blockers,
+    submissionHint: input.jobStatus !== "assigned" ? "This visit is no longer an active assignment. Refresh your schedule." : !handoffDone ? "Record the checkpoints through safe patient handoff before submitting. You can save a draft at any time." : !reportComplete ? "Complete all four report sections before submitting." : "Your report is ready to submit."
+  };
+}
+
 export function nurseReadiness(profile: { verification_status?: string; onboarding_step?: string } | null) {
   if (!profile) return { ready: false, next: "profile" };
   if (profile.verification_status === "approved") return { ready: true, next: "opportunities" };

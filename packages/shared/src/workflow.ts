@@ -373,7 +373,7 @@ export function canRecordVisitEvent(input: { jobStatus: string; eventType: Visit
 }
 
 export function canSubmitVisitReport(input: { jobStatus: string; latestEventType?: VisitEventType | null; visitSummary?: string | null }) {
-  return input.jobStatus === "assigned" && input.latestEventType === "patient_handoff" && Boolean(input.visitSummary?.trim());
+  return input.jobStatus === "assigned" && (input.latestEventType === "patient_handoff" || input.latestEventType === "visit_completed") && Boolean(input.visitSummary?.trim());
 }
 
 export function canSubmitPatientFeedback(input: { jobStatus: string; rating: number }) {

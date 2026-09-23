@@ -1,6 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visitDraftPolicy } from "../src/workspace";
+import { visitReadiness, visitCheckpointOrder } from "../src/workspace";
+
+test("visit readiness requires handoff before submission and all checkpoints before completion", () => {
+  const input = { jobStatus: "assigned", events: [] as Array<{ event_type: string }>, reportStatus: "draft", reportDirty: false, reportFields: ["Summary", "Instructions", "Owner and task", "Safe handoff"], messageDraft: "" };
+  assert.equal(visitReadiness(input).canSubmit, false);
+  const handoff = { ...input, events: visitCheckpointOrder.slice(0, -1).map((event_type) => ({ event_type })) };
+  assert.equal(visitReadiness(handoff).canSubmit, true);
+  assert.equal(visitReadiness({ ...handoff, reportStatus: "submitted" }).canComplete, false);
+  const complete = { ...handoff, events: visitCheckpointOrder.map((event_type) => ({ event_type })), reportStatus: "submitted" };
+  assert.equal(visitReadiness(complete).canSubmit, true);
+  assert.equal(visitReadiness(complete).canComplete, true);
+  assert.equal(visitReadiness({ ...complete, reportDirty: true }).canComplete, false);
+  assert.equal(visitReadiness({ ...complete, messageDraft: "Unsent" }).canComplete, false);
+  assert.equal(visitReadiness({ ...complete, reportFields: ["Summary", " ", "Follow-up", "Handoff"] }).canComplete, false);
+  for (const jobStatus of ["completed", "cancelled", "open"]) {
+    assert.equal(visitReadiness({ ...complete, jobStatus }).canComplete, false);
+    assert.equal(visitReadiness({ ...complete, jobStatus }).canSubmit, false);
+  }
+});
+
+test("duplicate and escalation events never inflate visit progress or bypass missing steps", () => {
+  const state = visitReadiness({ jobStatus: "assigned", events: [{ event_type: "pre_visit_confirmed" }, { event_type: "pre_visit_confirmed" }, { event_type: "escalation_requested" }, { event_type: "patient_handoff" }], reportStatus: "submitted", reportDirty: false, reportFields: ["a", "b", "c", "d"], messageDraft: "" });
+  assert.equal(state.completedCount, 2);
+  assert.equal(state.next, "en_route");
+  assert.equal(state.canSubmit, false);
+  assert.equal(state.canComplete, false);
+});
 
 test("checkpoint refresh keeps unfinished report and allows same-visit messaging", () => {
   assert.equal(visitDraftPolicy("visit-a", "visit-a", true, ""), "preserve");
