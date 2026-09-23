@@ -129,16 +129,23 @@ export async function marketplaceRoutes(app: FastifyInstance) {
     const authed = await requireAuth(req);
     requireRole(authed, ["patient"]);
     const body = recurringCarePlanSchema.parse(req.body ?? {});
-    const sourceJob = body.source_job_id ? await ownedJob(authed.userId, body.source_job_id, authed.jwt) : null;
-    if (body.source_job_id && !sourceJob) return reply.code(404).send({ error: "Source care request not found" });
-    if (body.preferred_nurse_user_id) {
+    // Keyed requests check replay first inside the database. Changed relationships
+    // must not prevent returning a request that already committed successfully.
+    const sourceJob = !body.request_key && body.source_job_id ? await ownedJob(authed.userId, body.source_job_id, authed.jwt) : null;
+    if (!body.request_key && body.source_job_id && !sourceJob) return reply.code(404).send({ error: "Source care request not found" });
+    if (!body.request_key && body.preferred_nurse_user_id) {
       const sourceRelationshipMatches = sourceJob?.status === "completed" && sourceJob.assigned_nurse_user_id === body.preferred_nurse_user_id;
       const { data: existingPreference } = await supabaseForUser(authed.jwt).from("preferred_nurses")
         .select("nurse_user_id").eq("patient_user_id", authed.userId).eq("nurse_user_id", body.preferred_nurse_user_id).eq("status", "preferred").maybeSingle();
       if (!sourceRelationshipMatches && !existingPreference) return reply.code(409).send({ error: "Select a nurse from your completed care history" });
     }
-    const { data, error } = await supabaseForUser(authed.jwt).from("recurring_care_plans")
-      .insert({ ...body, patient_user_id: authed.userId, status: "pending_review" }).select("*").single();
+    const { request_key, ...payload } = body;
+    const client = supabaseForUser(authed.jwt);
+    // Older clients retain their existing behavior; updated clients replay by key.
+    const { data, error } = request_key
+      ? await client.rpc("request_recurring_care", { p_request_key: request_key, p_payload: payload })
+      : await client.from("recurring_care_plans").insert({ ...payload, patient_user_id: authed.userId, status: "pending_review" }).select("*").single();
+    if (error?.code === "23505") return reply.code(409).send({ error: "This request key was already used for different details. Refresh your plans before continuing." });
     if (error) return reply.code(error.code === "42501" ? 403 : error.code === "23514" ? 400 : 503).send({ error: "Unable to confirm the recurring-care request. Refresh your plans before retrying." });
     // The database creates the review case and audit in the same transaction.
     return reply.code(201).send({ plan: data, message: "The care team will review each occurrence before assignment or pricing." });

@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import * as Clipboard from "expo-clipboard";
+import * as SecureStore from "expo-secure-store";
+import { prepareRecurringRequest, recurringReceiptStorageKey, RecurringRetryError } from "./src/recurringRetry";
 import * as DocumentPicker from "expo-document-picker";
 import {
   ActivityIndicator,
@@ -1210,6 +1212,7 @@ export default function App() {
   const lastAutoLoadKey = useRef<string | null>(null);
   const [patientRefreshing, setPatientRefreshing] = useState(false);
   const patientRefreshGeneration = useRef(0);
+  const recurringRequestInFlight = useRef(false);
   const refreshPatientRef = useRef<() => void>(() => {});
   const scrollViewRef = useRef<ScrollView>(null);
   const requestCardYRef = useRef<number | null>(null);
@@ -2224,7 +2227,8 @@ export default function App() {
   }
 
   async function requestRecurringCare(job: JobRow) {
-    if (!session || role !== "patient") return;
+    if (!session || role !== "patient" || recurringRequestInFlight.current) return;
+    recurringRequestInFlight.current = true;
     const source = job.start_time ? new Date(job.start_time) : new Date();
     const starts = new Date(source.getTime() + 7 * 24 * 60 * 60 * 1000);
     const localTime = `${starts.getHours().toString().padStart(2, "0")}:${starts.getMinutes().toString().padStart(2, "0")}:00`;
@@ -2232,22 +2236,27 @@ export default function App() {
     setActionLoading(true);
     setError(null);
     try {
+      const payload = {
+        source_job_id: job.id,
+        preferred_nurse_user_id: feedbackPreferSameNurse ? job.assigned_nurse_user_id ?? undefined : undefined,
+        cadence: recurringCadence, starts_on: startsOn, local_time: localTime,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      };
+      const storageKey = recurringReceiptStorageKey(baseUrl, session.user.id, job.id);
+      const intent = JSON.stringify({ source: job.id, cadence: recurringCadence, preferSameNurse: feedbackPreferSameNurse });
+      const receipt = await prepareRecurringRequest(intent, JSON.stringify(payload),
+        () => SecureStore.getItemAsync(storageKey), value => SecureStore.setItemAsync(storageKey, value));
       await apiFetch(baseUrl, session, "/marketplace/recurring-care", {
         method: "POST",
-        body: JSON.stringify({
-          source_job_id: job.id,
-          preferred_nurse_user_id: feedbackPreferSameNurse ? job.assigned_nurse_user_id ?? undefined : undefined,
-          cadence: recurringCadence,
-          starts_on: startsOn,
-          local_time: localTime,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-        })
+        body: JSON.stringify({ ...JSON.parse(receipt.payload), request_key: receipt.key })
       });
+      await SecureStore.setItemAsync(storageKey, JSON.stringify({ ...receipt, confirmed: true }));
       setNotice("Recurring care request sent for coordinator review.");
       await loadPatientJobs();
     } catch (err) {
-      setError(formatApiErrorMessage("Unable to request recurring care.", err));
+      setError(err instanceof RecurringRetryError ? err.message : formatApiErrorMessage("Unable to confirm recurring care. Retry the same selection to check without creating another request.", err));
     } finally {
+      recurringRequestInFlight.current = false;
       setActionLoading(false);
     }
   }

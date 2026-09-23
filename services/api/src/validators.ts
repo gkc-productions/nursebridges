@@ -223,6 +223,7 @@ export const preferredNurseSchema = z.object({
 });
 
 export const recurringCarePlanSchema = z.object({
+  request_key: z.string().min(16).max(128).optional(),
   source_job_id: z.string().uuid().optional(),
   preferred_nurse_user_id: z.string().uuid().optional(),
   cadence: z.enum(["weekly", "biweekly", "monthly"]),

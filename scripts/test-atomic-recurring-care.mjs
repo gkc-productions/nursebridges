@@ -101,5 +101,65 @@ test('atomic recurring-care creation and transitions (synthetic PostgreSQL fixtu
       plan=(await transition('active')).rows[0];
       assert.ok(plan.operations_case_id); assert.equal(await count('operations_cases'),caseCount+1);
     });
+    await db.exec(`alter table recurring_care_plans add column source_job_id uuid, add column preferred_nurse_user_id uuid,
+      add column cadence text, add column starts_on date, add column ends_on date, add column local_time time,
+      add column timezone text, add column occurrences_limit integer;
+      alter table recurring_care_plans enable row level security;
+      create function app_private.is_admin() returns boolean language sql as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin') $$;
+      create table jobs(id uuid primary key,patient_user_id uuid,status text,assigned_nurse_user_id uuid);
+      create table preferred_nurses(patient_user_id uuid,nurse_user_id uuid,status text);
+      grant usage on schema auth,app_private to authenticated;
+      grant select on profiles,jobs,preferred_nurses to authenticated;
+      grant select,insert on recurring_care_plans to authenticated;`);
+    await db.exec(await readFile(new URL('../supabase/migrations/20260923161027_restrict_recurring_care_client_transitions.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/20260923170250_recurring_request_retry_keys.sql',import.meta.url),'utf8'));
+    const payload={cadence:'weekly',starts_on:'2026-10-01',local_time:'10:00',timezone:'America/New_York'};
+    const request=(key,body=payload) => db.query('select * from request_recurring_care($1,$2::jsonb)',[key,JSON.stringify(body)]);
+    await t.test('patient retry returns original plan with no extra case or audit; changed payload conflicts', async () => {
+      const cases=await count('operations_cases'),audits=await count('admin_audit_logs');
+      await db.exec('set role authenticated');
+      const first=(await request('retry-test-original')).rows[0];
+      const second=(await request('retry-test-original')).rows[0];
+      assert.equal(first.id,second.id);
+      const equivalent=(await request('retry-test-original',{...payload,local_time:'10:00:00'})).rows[0];
+      assert.equal(first.id,equivalent.id);
+      await fails(()=>request('retry-test-original',{...payload,cadence:'monthly'}),'23505');
+      await db.exec('reset role');
+      assert.equal(await count('operations_cases'),cases+1); assert.equal(await count('admin_audit_logs'),audits+1);
+    });
+    await t.test('failed keyed write can retry; other actors cannot replay patient plan', async () => {
+      await db.exec("set role authenticated; select set_config('test.fail_audit','yes',false)");
+      await fails(()=>request('retry-test-rollback'),'P0001');
+      await db.exec("select set_config('test.fail_audit','no',false)");
+      const first=(await request('retry-test-rollback')).rows[0];
+      assert.ok(first.id);
+      await db.query("select set_config('test.actor',$1,false)",[admin]);
+      await fails(()=>request('retry-test-rollback'),'42501');
+      await db.query("select set_config('test.actor',$1,false)",[patient]);
+      await fails(()=>request('short'),'23514');
+      await db.exec('reset role');
+      const access=(await db.query("select has_function_privilege('anon','public.request_recurring_care(text,jsonb)','execute') as allowed")).rows[0];
+      assert.equal(access.allowed,false);
+    });
+    await t.test('keyed requests retain source ownership and preferred-nurse RLS', async () => {
+      const job='00000000-0000-4000-8000-000000000010';
+      const nurse='00000000-0000-4000-8000-000000000011';
+      await db.query("insert into jobs values($1,$2,'open',null)",[job,admin]);
+      const cases=await count('operations_cases'), audits=await count('admin_audit_logs');
+      await db.exec('set role authenticated');
+      await fails(()=>request('retry-foreign-source',{...payload,source_job_id:job}),'42501');
+      await fails(()=>request('retry-foreign-nurse',{...payload,preferred_nurse_user_id:nurse}),'42501');
+      await fails(()=>request('retry-forged-fields',{...payload,status:'active'}),'23514');
+      await db.exec('reset role');
+      assert.equal(await count('operations_cases'),cases); assert.equal(await count('admin_audit_logs'),audits);
+      await db.query("update jobs set patient_user_id=$1,status='completed',assigned_nurse_user_id=$2 where id=$3",[patient,nurse,job]);
+      await db.exec('set role authenticated');
+      const first=(await request('retry-owned-source',{...payload,source_job_id:job,preferred_nurse_user_id:nurse})).rows[0];
+      await db.exec('reset role');
+      await db.query("update jobs set assigned_nurse_user_id=null where id=$1",[job]);
+      await db.exec('set role authenticated');
+      assert.equal((await request('retry-owned-source',{...payload,source_job_id:job,preferred_nurse_user_id:nurse})).rows[0].id,first.id);
+      await db.exec('reset role');
+    });
   } finally { await db.close(); }
 });
