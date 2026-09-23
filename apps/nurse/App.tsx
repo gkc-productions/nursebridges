@@ -187,7 +187,7 @@ export default function App() {
     if (me.role !== "nurse") return;
     const [workspaceData, jobsData, applicationsData, notificationsData, casesData] = await Promise.all([
       api<Workspace>(activeSession, "/nurse/workspace"),
-      api<{ jobs: Job[] }>(activeSession, "/jobs").catch(() => ({ jobs: [] })),
+      api<{ jobs: Job[] }>(activeSession, "/jobs"),
       api<{ applications: Application[] }>(activeSession, "/v1/applications"),
       api<{ notifications: Notification[] }>(activeSession, "/notifications"),
       api<{ cases: SupportCase[] }>(activeSession, "/support-cases")
@@ -202,7 +202,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     void supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (data.session) return load(data.session); }).catch(() => setError("Unable to restore your secure session.")).finally(() => setLoading(false));
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); if (nextSession) void load(nextSession); else setRole(null); });
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); if (nextSession) void load(nextSession).catch(() => setError("Unable to load your workspace. Check your connection and pull down to refresh.")); else setRole(null); });
     return () => data.subscription.unsubscribe();
   }, [load]);
 

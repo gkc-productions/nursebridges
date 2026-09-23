@@ -1,6 +1,31 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visitDraftPolicy } from "../src/workspace";
+import { requestJson } from "../src/request";
+
+test("care requests handle success, upstream errors, cancellation, and timeout without leaking bodies", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({ jobs: [] }));
+    assert.deepEqual(await requestJson("https://example.test/jobs"), { jobs: [] });
+    globalThis.fetch = async () => new Response(null, { status: 204 });
+    assert.deepEqual(await requestJson("https://example.test/action"), {});
+    globalThis.fetch = async () => new Response("<html>private upstream details</html>", { status: 502 });
+    await assert.rejects(requestJson("https://example.test/jobs"), { message: "The care service returned an unexpected response. Please try again." });
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: "private upstream details" }), { status: 409 });
+    await assert.rejects(requestJson("https://example.test/action"), /This visit changed/);
+    globalThis.fetch = async () => { throw new TypeError("Network request failed"); };
+    await assert.rejects(requestJson("https://example.test/jobs"), /Check your connection/);
+    globalThis.fetch = async (_url, init) => new Promise((_resolve, reject) => {
+      if (init?.signal?.aborted) reject(new Error("aborted"));
+      else init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+    });
+    await assert.rejects(requestJson("https://example.test/action", {}, 5), /check whether your action was saved/);
+    const cancelled = new AbortController();
+    cancelled.abort();
+    await assert.rejects(requestJson("https://example.test/action", { signal: cancelled.signal }), /request was interrupted/);
+  } finally { globalThis.fetch = originalFetch; }
+});
 import { visitReadiness, visitCheckpointOrder } from "../src/workspace";
 
 test("visit readiness requires handoff before submission and all checkpoints before completion", () => {
