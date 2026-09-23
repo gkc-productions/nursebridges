@@ -10,7 +10,8 @@ Read [the reliability sprint report](reliability-sprint-2026-09-23.md) alongside
 - Visit write guards, restricted report history, operator-owned exception resolution, auth lifecycle recovery, and recurring/finance permission hardening are implemented locally and tested.
 - Next release gate: isolated full migration/RLS/concurrency verification, then an approved deployment and one combined phone pass.
 - Recurring-plan creation and transitions now save plan, operations case, and audit atomically in local verification; see [the recurring-care checkpoint](atomic-recurring-care-2026-09-23.md). Deployment remains gated.
-- Next implementation target: keyed recurring-request retries (atomicity alone does not prevent duplicate requests after a lost response). Quote/earnings atomicity follows before any commercial-ledger enablement. Payments remain disabled.
+- Recurring-request retry protection and quote/earnings/audit atomic drafting are implemented locally; see [the transaction sprint](transaction-sprint-2026-09-23.md) for verification status and limits. Neither commercial drafting nor payments are enabled by this work.
+- Next target: disposable full-chain/PostgREST/concurrent-session verification and a controlled release package. Quote offers, patient authorization, and assignment-linked guarantee acceptance remain separate gated work, not completed by the draft ledger.
 
 Use `docs/release/beta-verification-matrix.md` to map each work package to the evidence needed before closing the related beta gate.
 Use `docs/release/closed-beta-go-no-go.md` before recommending any outside-tester beta launch.

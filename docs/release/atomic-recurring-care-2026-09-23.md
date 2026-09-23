@@ -30,7 +30,7 @@ Database tests cover forced case/audit failures, rollback, actor restrictions, s
 
 ## Remaining work
 
-- Add stable request keys and payload-conflict checks for creation retries. A lost response is currently ambiguous: refresh the plan list before retrying. Transactional writes alone do not deduplicate requests.
+- Stable request keys and payload-conflict checks were subsequently implemented locally in [the transaction sprint](transaction-sprint-2026-09-23.md). Legacy clients without keys still require reconciliation after a lost response. Transactional writes alone do not deduplicate requests.
 - Complete full-schema, concurrency, and deployed UI verification before release acceptance.
 - No historical case deduplication or bulk rewrite is included. Existing ambiguous records require separate review.
 - Quote/earnings transaction hardening remains a separate target; payments remain disabled.
