@@ -2,6 +2,15 @@
 
 This backlog converts the production architecture, build plan, and experience spec into ordered engineering work packages. It should be updated as real evidence lands.
 
+## Current checkpoint — September 23, 2026
+
+Read [the reliability sprint report](reliability-sprint-2026-09-23.md) alongside [the controlled workflow proof](workflow-proof-2026-09-23.md). Older dated status statements below are historical, not current release acceptance.
+
+- Nurse/patient/admin completion has controlled workflow evidence; broader milestone closure is not claimed.
+- Visit write guards, restricted report history, operator-owned exception resolution, auth lifecycle recovery, and recurring/finance permission hardening are implemented locally and tested.
+- Next release gate: isolated full migration/RLS/concurrency verification, then an approved deployment and one combined phone pass.
+- Next implementation target: atomic/idempotent recurring-plan + operations-case + audit workflows. Quote/earnings atomicity follows before any commercial-ledger enablement. Payments remain disabled.
+
 Use `docs/release/beta-verification-matrix.md` to map each work package to the evidence needed before closing the related beta gate.
 Use `docs/release/closed-beta-go-no-go.md` before recommending any outside-tester beta launch.
 Use `docs/product/ui-implementation-brief.md` to scope UI implementation work after real-device create-request is proven.

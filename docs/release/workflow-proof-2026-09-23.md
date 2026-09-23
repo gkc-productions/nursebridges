@@ -40,6 +40,8 @@ Cancellation phone proof, interrupted-visit recovery, permission-boundary checks
 
 ### Remaining implementation order
 
+Update: the four-workstream local follow-through is recorded in [the reliability sprint checkpoint](reliability-sprint-2026-09-23.md). The list below is the original sequence; it must not be read as production acceptance. Database deployment, concurrent-session proof and phone auth recovery remain open.
+
 1. Review server report/message/checkpoint boundaries against cancellation and reassignment races; preserve audit/report history and add route-level regression coverage.
 2. Define and implement operator-owned interrupted-visit/no-show resolution without falsely marking care complete or assuming safe handoff.
 3. Resolve nurse session-refresh warnings with reproducible evidence; improve patient sign-in diagnostics.
