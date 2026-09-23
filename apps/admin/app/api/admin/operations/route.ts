@@ -3,6 +3,7 @@ import { requireAdmin } from "../../../../lib/adminAuth";
 import { writeAdminAuditLog } from "../../../../lib/auditLog";
 import { adminJson } from "../../../../lib/requestId";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
+import { interruptionKinds } from "../../../../lib/visitException";
 
 const caseTypes = ["intake", "credential", "matching", "support", "incident", "service_recovery", "finance"];
 const priorities = ["low", "normal", "high", "urgent"];
@@ -33,8 +34,14 @@ export async function POST(request: NextRequest) {
   if (!caseTypes.includes(caseType) || !priorities.includes(priority) || title.length < 3 || title.length > 180) {
     return adminJson(request, { error: "Invalid operations case" }, { status: 400 });
   }
+  if (body.interruption_kind !== undefined) {
+    if (!interruptionKinds.includes(body.interruption_kind as typeof interruptionKinds[number]) || body.subject_type !== "job" || !["support", "incident", "service_recovery"].includes(caseType)) return adminJson(request, { error: "Invalid visit exception" }, { status: 400 });
+    const job = await supabaseAdmin.from("jobs").select("id").eq("id", body.subject_id).maybeSingle();
+    if (job.error || !job.data) return adminJson(request, { error: "Linked visit unavailable" }, { status: 400 });
+  }
   const { data, error } = await supabaseAdmin.from("operations_cases").insert({
     case_type: caseType,
+    ...(body.interruption_kind !== undefined ? { interruption_kind: body.interruption_kind, handoff_status: "unconfirmed" } : {}),
     subject_type: String(body.subject_type ?? "general").slice(0, 80),
     subject_id: body.subject_id || null,
     title,

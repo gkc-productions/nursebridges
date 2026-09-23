@@ -3,18 +3,16 @@ import { requireAuth } from "../auth.js";
 import { createNotifications } from "../notifications.js";
 import { supabaseAdmin, supabaseForUser } from "../supabase.js";
 import { jobMessageSchema } from "../validators.js";
+import { visitWriteDecision, visitWriteError } from "../visitWriteGuard.js";
 
 type Participant = { userId: string; role: string };
 
 async function loadMessageParticipants(jobId: string): Promise<Participant[]> {
   if (!supabaseAdmin) return [];
-  const [{ data: job }, { data: accepted }] = await Promise.all([
-    supabaseAdmin.from("jobs").select("patient_user_id").eq("id", jobId).maybeSingle(),
-    supabaseAdmin.from("applications").select("nurse_user_id").eq("job_id", jobId).eq("status", "accepted").maybeSingle()
-  ]);
+  const { data: job } = await supabaseAdmin.from("jobs").select("patient_user_id,assigned_nurse_user_id").eq("id", jobId).maybeSingle();
   return [
     job?.patient_user_id ? { userId: job.patient_user_id as string, role: "patient" } : null,
-    accepted?.nurse_user_id ? { userId: accepted.nurse_user_id as string, role: "nurse" } : null
+    job?.assigned_nurse_user_id ? { userId: job.assigned_nurse_user_id as string, role: "nurse" } : null
   ].filter((participant): participant is Participant => Boolean(participant));
 }
 
@@ -54,6 +52,10 @@ export async function patientJourneyRoutes(app: FastifyInstance) {
     const { jobId } = req.params as { jobId: string };
     const body = jobMessageSchema.parse(req.body ?? {});
     const sb = supabaseForUser(authed.jwt);
+    const jobResult = await sb.from("jobs").select("status,assigned_nurse_user_id,patient_user_id").eq("id", jobId).maybeSingle();
+    if (jobResult.error) return reply.code(503).send({ error: "Unable to confirm visit access" });
+    const denied = visitWriteDecision(jobResult.data, authed, "message");
+    if (denied) return reply.code(denied.status).send({ error: denied.error });
     const { data, error } = await sb.from("job_messages").insert({
       job_id: jobId,
       sender_user_id: authed.userId,
@@ -61,7 +63,8 @@ export async function patientJourneyRoutes(app: FastifyInstance) {
       ...(body.client_message_id ? { client_message_id: body.client_message_id } : {})
     }).select("id,job_id,sender_user_id,body,created_at").single();
     if (error?.code === "23505") return reply.code(409).send({ error: "Message was already sent" });
-    if (error) return reply.code(400).send({ error: "Unable to send request message" });
+    const failure = visitWriteError(error);
+    if (failure) return reply.code(failure.status).send({ error: failure.error });
 
     const recipients = (await loadMessageParticipants(jobId)).filter((participant) => participant.userId !== authed.userId);
     void createNotifications(recipients.map((participant) => ({

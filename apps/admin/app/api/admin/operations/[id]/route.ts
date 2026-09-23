@@ -3,6 +3,7 @@ import { requireAdmin } from "../../../../../lib/adminAuth";
 import { writeAdminAuditLog } from "../../../../../lib/auditLog";
 import { adminJson } from "../../../../../lib/requestId";
 import { supabaseAdmin } from "../../../../../lib/supabaseAdmin";
+import { isVisitExceptionCase } from "../../../../../lib/visitException";
 
 const statuses = ["open", "triaged", "in_progress", "waiting", "resolved", "closed"];
 const priorities = ["low", "normal", "high", "urgent"];
@@ -29,6 +30,12 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   const priority = String(body.priority ?? "");
   if (!Number.isInteger(expectedVersion) || !statuses.includes(status) || !priorities.includes(priority)) {
     return adminJson(request, { error: "Invalid case update" }, { status: 400 });
+  }
+  if (["resolved", "closed"].includes(status)) {
+    const existing = await supabaseAdmin.from("operations_cases").select("subject_type,case_type").eq("id", id).maybeSingle();
+    if (existing.error) return adminJson(request, { error: "Unable to verify case" }, { status: 503 });
+    if (!existing.data) return adminJson(request, { error: "Case unavailable" }, { status: 404 });
+    if (isVisitExceptionCase(existing.data)) return adminJson(request, { error: "Use the structured visit exception resolution form." }, { status: 409 });
   }
   const update = {
     owner_user_id: body.owner_user_id === "me" ? auth.user.id : body.owner_user_id || null,

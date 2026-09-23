@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { requireAuth, requireRole } from "../auth.js";
-import { canRecordVisitEvent, canSubmitPatientFeedback, canSubmitVisitReport, type VisitEventType } from "../jobWorkflow.js";
+import { canSubmitPatientFeedback } from "../jobWorkflow.js";
+import { registerVisitWriteRoutes } from "./visitWriteRoutes.js";
 import { supabaseForUser } from "../supabase.js";
 import { supabaseAdmin } from "../supabase.js";
 import { patientRatingSignal } from "../qualitySignals.js";
-import { careCircleRecipientSchema, patientFeedbackSchema, visitEventSchema, visitReportSchema } from "../validators.js";
+import { careCircleRecipientSchema, patientFeedbackSchema } from "../validators.js";
 
 export async function visitCoordinationRoutes(app: FastifyInstance) {
   app.get("/care-circle", async (req, reply) => {
@@ -87,50 +88,7 @@ export async function visitCoordinationRoutes(app: FastifyInstance) {
     return reply.send({ events: events ?? [], report: report ?? null, feedback: feedback ?? null });
   });
 
-  app.post("/jobs/:jobId/visit/events", async (req, reply) => {
-    const authed = await requireAuth(req);
-    requireRole(authed, ["nurse"]);
-    const { jobId } = req.params as { jobId: string };
-    const body = visitEventSchema.parse(req.body ?? {});
-    const sb = supabaseForUser(authed.jwt);
-    const [{ data: job }, { data: previous }] = await Promise.all([
-      sb.from("jobs").select("status").eq("id", jobId).single(),
-      sb.from("visit_events").select("event_type").eq("job_id", jobId).neq("event_type", "escalation_requested").order("occurred_at", { ascending: false }).limit(1).maybeSingle()
-    ]);
-    if (!job) return reply.code(404).send({ error: "Job not found" });
-    if (!canRecordVisitEvent({ jobStatus: job.status, eventType: body.event_type, previousEventType: previous?.event_type as VisitEventType | undefined })) {
-      return reply.code(409).send({ error: "Visit checkpoint is out of sequence" });
-    }
-    const { data, error } = await sb.from("visit_events").insert({
-      ...body,
-      job_id: jobId,
-      nurse_user_id: authed.userId,
-      occurred_at: body.occurred_at ?? new Date().toISOString(),
-      patient_visible: true
-    }).select("*").single();
-    if (error?.code === "23505") return reply.code(409).send({ error: "Visit checkpoint was already recorded" });
-    if (error) return reply.code(400).send({ error: "Unable to record checkpoint" });
-    return reply.code(201).send({ event: data });
-  });
-
-  app.put("/jobs/:jobId/visit/report", async (req, reply) => {
-    const authed = await requireAuth(req);
-    requireRole(authed, ["nurse"]);
-    const { jobId } = req.params as { jobId: string };
-    const body = visitReportSchema.parse(req.body ?? {});
-    const sb = supabaseForUser(authed.jwt);
-    const [{ data: job }, { data: latest }] = await Promise.all([
-      sb.from("jobs").select("status").eq("id", jobId).single(),
-      sb.from("visit_events").select("event_type").eq("job_id", jobId).neq("event_type", "escalation_requested").order("occurred_at", { ascending: false }).limit(1).maybeSingle()
-    ]);
-    if (!job) return reply.code(404).send({ error: "Job not found" });
-    if (body.status === "submitted" && !canSubmitVisitReport({ jobStatus: job.status, latestEventType: latest?.event_type as VisitEventType | undefined, visitSummary: body.visit_summary })) {
-      return reply.code(409).send({ error: "Complete patient handoff and add a summary before submitting" });
-    }
-    const { data, error } = await sb.from("visit_reports").upsert({ ...body, job_id: jobId, nurse_user_id: authed.userId, submitted_at: body.status === "submitted" ? new Date().toISOString() : null }, { onConflict: "job_id" }).select("*").single();
-    if (error) return reply.code(400).send({ error: "Unable to save visit report" });
-    return reply.send({ report: data });
-  });
+  await registerVisitWriteRoutes(app, { requireAuth, supabaseForUser });
 
   app.put("/jobs/:jobId/feedback", async (req, reply) => {
     const authed = await requireAuth(req);
