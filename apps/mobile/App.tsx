@@ -23,7 +23,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiFetch, apiPublicFetch, formatApiErrorMessage } from "./src/api";
-import { expiredSessionMessage, isInvalidRefreshTokenError } from "./src/authRecovery";
+import { expiredSessionMessage, isInvalidRefreshTokenError, signInErrorMessage, manageAuthRefresh } from "./src/authRecovery";
 import { loadApiConfig } from "./src/env";
 import {
   getNurseWorkspaceTitle,
@@ -1426,6 +1426,7 @@ export default function App() {
       let restoredSession: Session | null = null;
       try {
         const sessionResult = await supabase.auth.getSession();
+        if (sessionResult.error) throw sessionResult.error;
         restoredSession = sessionResult.data.session ?? null;
       } catch (err) {
         if (isInvalidRefreshTokenError(err)) {
@@ -1456,14 +1457,17 @@ export default function App() {
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
     });
+    const stopRefresh = manageAuthRefresh(supabase.auth, AppState);
 
     return () => {
       active = false;
       authListener.subscription.unsubscribe();
+      stopRefresh();
     };
   }, [supabase]);
 
   useEffect(() => {
+    let active = true;
     async function loadProfile() {
       setError(null);
       setNotice(null);
@@ -1504,6 +1508,8 @@ export default function App() {
         .eq("id", session.user.id)
         .single();
 
+      if (!active) return;
+
       if (profileError || !data?.role) {
         setError("Unable to load profile.");
         setRole(null);
@@ -1524,6 +1530,8 @@ export default function App() {
           .eq("nurse_id", session.user.id)
           .maybeSingle();
 
+        if (!active) return;
+
         if (nurseError) {
           setError("Unable to load nurse verification.");
           setNurseProfile({ verification_status: "pending", verified_at: null });
@@ -1540,8 +1548,11 @@ export default function App() {
       setScreenLoading(false);
     }
 
-    void loadProfile();
-  }, [session, supabase]);
+    void loadProfile().catch(() => {
+      if (active) { setError("Unable to load your profile. Check your connection and try again."); setScreenLoading(false); }
+    });
+    return () => { active = false; };
+  }, [session?.user.id, supabase]);
 
   useEffect(() => {
     if (!session || !role || !baseUrl || screenLoading) return;
@@ -1976,12 +1987,14 @@ export default function App() {
     setError(null);
     setNotice(null);
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-
-    setActionLoading(false);
-    if (signInError) {
-      setError("Unable to sign in.");
-    }
+    try {
+      if (!email.trim() || !password) { setError("Enter your email and password."); return; }
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (signInError) setError(signInErrorMessage(signInError));
+      else setPassword("");
+    } catch (error) {
+      setError(signInErrorMessage(error));
+    } finally { setActionLoading(false); }
   }
 
   function showEntryScreen(nextScreen: EntryScreen) {

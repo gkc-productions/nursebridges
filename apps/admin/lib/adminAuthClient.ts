@@ -1,6 +1,8 @@
 "use client";
 
 import { createClient } from "@supabase/supabase-js";
+import { isInvalidRefreshTokenError } from "@nursebridge/shared";
+import { shouldExpireAdminSession } from "./adminSessionPolicy";
 
 const TOKEN_KEY = "nursebridge_admin_access_token";
 
@@ -38,9 +40,12 @@ export async function restoreAdminAccessToken(): Promise<string | null> {
   const client = getSupabaseClient();
   const { data, error } = await client.auth.getSession();
   if (error) {
-    setAdminAccessToken(null);
-    await client.auth.signOut({ scope: "local" }).catch(() => undefined);
-    return null;
+    if (isInvalidRefreshTokenError(error)) {
+      setAdminAccessToken(null);
+      await client.auth.signOut({ scope: "local" }).catch(() => undefined);
+      return null;
+    }
+    throw new Error("Unable to restore your session. Check your connection and try again.");
   }
 
   const token = data.session?.access_token ?? null;
@@ -78,8 +83,9 @@ export async function adminFetch(path: string, init: RequestInit = {}) {
     console.error("Admin API call failed", { path, status: res.status });
   }
 
-  if (res.status === 401 || res.status === 403) {
-    await signOutAdmin();
+  if (shouldExpireAdminSession(res.status)) {
+    setAdminAccessToken(null);
+    await getSupabaseClient().auth.signOut({ scope: "local" }).catch(() => undefined);
     if (typeof window !== "undefined" && window.location.pathname !== "/login") {
       window.location.assign("/login");
     }

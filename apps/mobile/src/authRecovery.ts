@@ -8,9 +8,4 @@ export function authErrorMessage(error: unknown) {
   return "";
 }
 
-export function isInvalidRefreshTokenError(error: unknown) {
-  const message = authErrorMessage(error);
-  return /invalid refresh token|refresh token not found|refresh token.*not found/i.test(message);
-}
-
-export const expiredSessionMessage = "Your saved sign-in expired. Please sign in again.";
+export { isInvalidRefreshTokenError, expiredSessionMessage, signInErrorMessage, manageAuthRefresh } from "@nursebridge/shared";

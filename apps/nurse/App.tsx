@@ -1,6 +1,7 @@
 import "react-native-url-polyfill/auto";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { expiredSessionMessage, isInvalidRefreshTokenError, signInErrorMessage, manageAuthRefresh } from "@nursebridge/shared";
 import { ActivityIndicator, AppState, Alert, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as DocumentPicker from "expo-document-picker";
@@ -53,7 +54,8 @@ function Button({ label, onPress, secondary, disabled }: { label: string; onPres
 }
 
 function Field({ label, value, onChangeText, multiline, keyboardType }: { label: string; value: string; onChangeText: (value: string) => void; multiline?: boolean; keyboardType?: "default" | "number-pad" | "email-address" }) {
-  return <View style={styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={onChangeText} multiline={multiline} keyboardType={keyboardType} placeholderTextColor="#78909a" /></View>;
+  const secret = label === "Password";
+  return <View style={styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput accessibilityLabel={label} secureTextEntry={secret} autoCapitalize={secret || keyboardType === "email-address" ? "none" : "sentences"} autoCorrect={!secret && keyboardType !== "email-address"} style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={onChangeText} multiline={multiline} keyboardType={keyboardType} placeholderTextColor="#78909a" /></View>;
 }
 
 function Card({ children }: { children: React.ReactNode }) { return <View style={styles.card}>{children}</View>; }
@@ -136,6 +138,7 @@ function VisitProgress({ events }: { events: Visit["events"] }) {
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
+  const workspaceIdentity = useRef<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("home");
   const [email, setEmail] = useState("");
@@ -206,6 +209,7 @@ export default function App() {
   const load = useCallback(async (activeSession: Session) => {
     setAssignmentFresh(false);
     const me = await api<{ role: string }>(activeSession, "/me");
+    if (workspaceIdentity.current !== activeSession.user.id) return;
     setRole(me.role);
     if (me.role !== "nurse") return;
     const [workspaceData, jobsData, applicationsData, notificationsData, casesData] = await Promise.all([
@@ -215,6 +219,7 @@ export default function App() {
       api<{ notifications: Notification[] }>(activeSession, "/notifications"),
       api<{ cases: SupportCase[] }>(activeSession, "/support-cases")
     ]);
+    if (workspaceIdentity.current !== activeSession.user.id) return;
     setWorkspace(workspaceData); setJobs(jobsData.jobs); setApplications(applicationsData.applications); setNotifications(notificationsData.notifications); setSupportCases(casesData.cases);
     setProfessionalSummary(workspaceData.profile?.professional_summary ?? "");
     setYears(workspaceData.profile?.years_experience?.toString() ?? "");
@@ -225,10 +230,37 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
-    void supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (data.session) return load(data.session); }).catch(() => setError("Unable to restore your secure session.")).finally(() => setLoading(false));
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); if (nextSession) void load(nextSession).catch(() => setError("Unable to load your workspace. Check your connection and pull down to refresh.")); else setRole(null); });
-    return () => data.subscription.unsubscribe();
+    let active = true;
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (active) setSession(data.session);
+    }).catch(async (error) => {
+      if (isInvalidRefreshTokenError(error)) {
+        await supabase?.auth.signOut({ scope: "local" }).catch(() => undefined);
+        if (active) setError(expiredSessionMessage);
+      } else if (active) setError(signInErrorMessage(error));
+    }).finally(() => { if (active) setLoading(false); });
+    // Keep the callback synchronous; auth callbacks must not wait on auth work.
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => { if (active) setSession(nextSession); });
+    const stopRefresh = manageAuthRefresh(supabase.auth, AppState);
+    return () => { active = false; data.subscription.unsubscribe(); stopRefresh(); };
   }, [load]);
+
+  useEffect(() => {
+    // Token rotation must not reset the open visit or its unsaved report.
+    workspaceIdentity.current = session?.user.id ?? null;
+    let active = true;
+    setRole(null); setWorkspace(null); setJobs([]); setApplications([]); setNotifications([]); setSupportCases([]);
+    setSelectedJob(null); setVisit({ events: [], report: null }); setJobMessages([]); setMessageDraft("");
+    setSummary(""); setInstructions(""); setFollowUp(""); setTransportOutcome(""); setArrivalPin(""); setReportDirty(false);
+    setProfessionalSummary(""); setYears(""); setRadius(""); setSupportTitle(""); setSupportDescription(""); setAvailabilityWindows([]); setTab("home");
+    if (session) {
+      setLoading(true);
+      void load(session).catch(() => { if (active) setError("Unable to load your workspace. Check your connection and pull down to refresh."); })
+        .finally(() => { if (active) setLoading(false); });
+    }
+    return () => { active = false; workspaceIdentity.current = null; };
+  }, [session?.user.id, load]);
 
   const jobPartitions = useMemo(() => partitionNurseJobs(jobs, session?.user.id ?? ""), [jobs, session]);
   const assignedJobs = jobPartitions.assigned;
@@ -237,7 +269,16 @@ export default function App() {
   const approved = workspace?.profile?.verification_status === "approved";
 
   const refresh = async () => { if (!session) return; setRefreshing(true); setError(null); try { await load(session); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to refresh."); } finally { setRefreshing(false); } };
-  const signIn = async () => { if (!supabase) return; setBusy(true); setError(null); const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (signInError) setError(signInError.message); setBusy(false); };
+  const signIn = async () => {
+    if (!supabase) return;
+    setBusy(true); setError(null);
+    try {
+      if (!email.trim() || !password) { setError("Enter your email and password."); return; }
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) setError(signInErrorMessage(error)); else setPassword("");
+    } catch (error) { setError(signInErrorMessage(error)); }
+    finally { setBusy(false); }
+  };
 
   // Recheck before a write; a cancellation may happen while this screen is open.
   // Server-side authorization and transition guards remain authoritative.
@@ -314,6 +355,10 @@ export default function App() {
   const verifyPin = async () => { if (!session || !selectedJob) return; setBusy(true); try { if (!await confirmActiveAssignment()) return; await api(session, `/jobs/${selectedJob.id}/arrival-pin/verify`, { method: "POST", body: JSON.stringify({ pin: arrivalPin }) }); setArrivalPin(""); Alert.alert("Arrival confirmed", "The patient-provided PIN was verified."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to verify arrival."); } finally { setBusy(false); } };
   const saveReport = async (status: "draft" | "submitted") => {
     if (!session || !selectedJob) return;
+    if (status === "draft" && ["submitted", "amended"].includes(visit.report?.status ?? "")) {
+      setError("This report was already submitted. Use Submit report to save a revision while the visit is active; prior versions are retained.");
+      return;
+    }
     if (status === "submitted" && !readiness.canSubmit) { setError(readiness.submissionHint); return; }
     setBusy(true);
     setError(null);
