@@ -139,19 +139,8 @@ export async function marketplaceRoutes(app: FastifyInstance) {
     }
     const { data, error } = await supabaseForUser(authed.jwt).from("recurring_care_plans")
       .insert({ ...body, patient_user_id: authed.userId, status: "pending_review" }).select("*").single();
-    if (error) return reply.code(400).send({ error: "Unable to request recurring care" });
-    if (supabaseAdmin) {
-      await supabaseAdmin.from("operations_cases").insert({
-        case_type: "intake",
-        subject_type: "recurring_care_plan",
-        subject_id: data.id,
-        title: "Recurring care request needs review",
-        description: `${body.cadence} request beginning ${body.starts_on}. Confirm scope, occurrence dates, availability, and pricing before activation.`,
-        priority: "normal",
-        reported_by_user_id: authed.userId,
-        due_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString()
-      });
-    }
+    if (error) return reply.code(error.code === "42501" ? 403 : error.code === "23514" ? 400 : 503).send({ error: "Unable to confirm the recurring-care request. Refresh your plans before retrying." });
+    // The database creates the review case and audit in the same transaction.
     return reply.code(201).send({ plan: data, message: "The care team will review each occurrence before assignment or pricing." });
   });
 
