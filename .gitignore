@@ -20,3 +20,8 @@ apps/admin/out
 .env
 .env.*
 !.env.example
+
+# Web
+apps/web/.next
+apps/web/out
+apps/web/tsconfig.tsbuildinfo
