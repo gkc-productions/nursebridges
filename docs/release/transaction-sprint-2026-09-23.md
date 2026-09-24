@@ -4,6 +4,8 @@ Scope: local implementation only, followed by one batched verification pass. No 
 
 Local code checkpoints: `81dab41` (recurring retries) and `d46513a` (quote/earnings drafts). Neither was pushed as part of this sprint.
 
+Follow-up: [native disposable database verification](native-database-verification-2026-09-23.md) now passes all 43 migrations and 14 lock-contention/rollback/PostgREST scenario groups. The limitations below describe the original sprint; the follow-up closes those specific local database checks, not hosted-platform or device acceptance.
+
 ## Work packages
 
 1. **Recurring-request retries:** patient-scoped keys, a unique index, transaction-scoped advisory locks, exact normalized payload conflict detection, and minimal creation snapshots. Existing patient role/ownership/preferred-nurse RLS still controls new requests. Replay is checked before relationships that may have changed after a successful creation.
@@ -36,9 +38,9 @@ Database fixtures exercise actual command migrations in isolated PGlite, includi
 
 - Deploy neither API nor admin code until the corresponding migrations are applied. Follow the coordinated recurring-route cutover in [the atomic recurring-care checkpoint](atomic-recurring-care-2026-09-23.md); old API instances must not write separate review cases alongside the new trigger.
 - Keep commercial drafting disabled during migration/admin cutover. No approval to turn it on is implied.
-- Full-schema replay, concurrent database sessions, PostgREST relationship/column-grant checks, and one combined admin/phone pass remain required before release acceptance.
+- Full local migration replay, independent-session contention and PostgREST relationship/column-grant checks subsequently passed in the linked follow-up. Hosted-platform parity/advisors and one combined admin/phone pass remain required before release acceptance.
 - Local CLI 2.72.8 does not provide database advisors. No live advisor call is authorized here; include advisors in the approved disposable/full-environment verification.
-- Native PostgreSQL/container commands (`postgres`, `psql`, `initdb`, `docker`) were not available on this execution PATH. Full-service verification needs a disposable environment, not the production database.
+- Native PostgreSQL/container commands were initially absent from PATH. The follow-up provisioned repository-contained PostgreSQL/PostgREST binaries in ignored validation storage; no system-wide installation or production database was used.
 - Legacy recurring clients without request keys remain supported but do not receive retry deduplication. Deploy the updated API before the updated mobile bundle. Missing RPCs fail closed rather than falling back to an unsafe insert.
 - SecureStore receipts may be unavailable after app/device storage loss. An unconfirmed recurring request then needs reconciliation against existing plans; arbitrary cross-device requests are not content-deduplicated.
 - Admin receipts survive refreshes in the same tab, not all browser/device storage loss. Expected-version checks independently prevent two concurrent drafts from creating the same quote version.
@@ -47,6 +49,6 @@ Database fixtures exercise actual command migrations in isolated PGlite, includi
 
 ## Next target
 
-Disposable full-chain/PostgREST/concurrent-session verification and controlled release packaging. Actual quote offers, patient authorization, assignment-linked guarantee acceptance, and approved payout operations remain separate product/operational gates; do not infer them from a draft ledger.
+Review the follow-up's controlled release checklist, then obtain scoped environment/deployment approval and complete a combined device/browser pass. Actual quote offers, patient authorization, assignment-linked guarantee acceptance, and approved payout operations remain separate product/operational gates; do not infer them from a draft ledger.
 
 Implementation follows [Supabase function privilege guidance](https://supabase.com/docs/guides/database/functions) and [RLS guidance](https://supabase.com/docs/guides/database/postgres/row-level-security): invoker rights where possible, explicit function/column grants, and no client-supplied authorization metadata.

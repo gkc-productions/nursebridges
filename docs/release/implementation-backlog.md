@@ -8,10 +8,10 @@ Read [the reliability sprint report](reliability-sprint-2026-09-23.md) alongside
 
 - Nurse/patient/admin completion has controlled workflow evidence; broader milestone closure is not claimed.
 - Visit write guards, restricted report history, operator-owned exception resolution, auth lifecycle recovery, and recurring/finance permission hardening are implemented locally and tested.
-- Next release gate: isolated full migration/RLS/concurrency verification, then an approved deployment and one combined phone pass.
+- Native disposable verification now passes: all 43 migrations and 14 concurrency/rollback/PostgREST permission scenario groups. See [the database verification report](native-database-verification-2026-09-23.md) for the platform-scaffold limits; this is not hosted Supabase or device acceptance.
 - Recurring-plan creation and transitions now save plan, operations case, and audit atomically in local verification; see [the recurring-care checkpoint](atomic-recurring-care-2026-09-23.md). Deployment remains gated.
 - Recurring-request retry protection and quote/earnings/audit atomic drafting are implemented locally; see [the transaction sprint](transaction-sprint-2026-09-23.md) for verification status and limits. Neither commercial drafting nor payments are enabled by this work.
-- Next target: disposable full-chain/PostgREST/concurrent-session verification and a controlled release package. Quote offers, patient authorization, and assignment-linked guarantee acceptance remain separate gated work, not completed by the draft ledger.
+- Next target: review the controlled release checklist, approve scoped environment inspection/cutover, then one combined phone/browser pass. Hosted grants/schema/advisors still need review. Quote offers, patient authorization, and assignment-linked guarantee acceptance remain separate gated work, not completed by the draft ledger.
 
 Use `docs/release/beta-verification-matrix.md` to map each work package to the evidence needed before closing the related beta gate.
 Use `docs/release/closed-beta-go-no-go.md` before recommending any outside-tester beta launch.

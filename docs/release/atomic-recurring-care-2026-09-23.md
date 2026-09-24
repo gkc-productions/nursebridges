@@ -2,6 +2,8 @@
 
 Status: implemented and verified locally only. No production migration, deployment, push, device installation, or payment enablement.
 
+Later evidence: [the native database verification](native-database-verification-2026-09-23.md) passed full local migration replay, real-session recurring/quote/visit races, and selected HTTP/RLS boundaries. Hosted Supabase and device acceptance remain gated.
+
 ## Changes
 
 - Patient plan insertion creates its linked intake case and audit record within the same transaction. A failed case or audit write rolls back the plan.
@@ -31,6 +33,6 @@ Database tests cover forced case/audit failures, rollback, actor restrictions, s
 ## Remaining work
 
 - Stable request keys and payload-conflict checks were subsequently implemented locally in [the transaction sprint](transaction-sprint-2026-09-23.md). Legacy clients without keys still require reconciliation after a lost response. Transactional writes alone do not deduplicate requests.
-- Complete full-schema, concurrency, and deployed UI verification before release acceptance.
+- Local full-schema/concurrency checks subsequently passed; complete hosted-platform parity and deployed UI verification before release acceptance.
 - No historical case deduplication or bulk rewrite is included. Existing ambiguous records require separate review.
-- Quote/earnings transaction hardening remains a separate target; payments remain disabled.
+- Quote/earnings transaction hardening was subsequently implemented in the transaction sprint and verified locally; payments remain disabled.
