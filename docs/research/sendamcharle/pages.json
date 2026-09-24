@@ -1,0 +1,1302 @@
+{
+  "crawledAt": "2026-09-24",
+  "base": "https://sendamcharle.com",
+  "notes": "Rendered with headless Chromium (Playwright). 404 rows are probed common paths. www.sendamcharle.com and static.cloudflareinsights.com were blocked by the sandbox proxy.",
+  "blockedHosts": [
+    "www.sendamcharle.com",
+    "static.cloudflareinsights.com",
+    "sendamcharley.com",
+    "apps.apple.com",
+    "play.google.com"
+  ],
+  "pages": [
+    {
+      "url": "https://sendamcharle.com/",
+      "path": "/",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Order Rides, Food & Packages with ease!"
+      ],
+      "screenshots": [
+        "screenshots/home-desktop.png",
+        "screenshots/home-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/#",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-expansion-accra",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/rides",
+      "path": "/rides",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Ride with SendAm"
+      ],
+      "screenshots": [
+        "screenshots/rides-desktop.png",
+        "screenshots/rides-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/rides#",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/rider",
+      "path": "/rider",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Earn More Driving with Sendam charle"
+      ],
+      "screenshots": [
+        "screenshots/rider-desktop.png",
+        "screenshots/rider-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rider#",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/merchant",
+      "path": "/merchant",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Grow Your Business with SendAm Merchant"
+      ],
+      "screenshots": [
+        "screenshots/merchant-desktop.png",
+        "screenshots/merchant-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/merchant#",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/about",
+      "path": "/about",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "About SendAm"
+      ],
+      "screenshots": [
+        "screenshots/about-desktop.png",
+        "screenshots/about-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help",
+      "path": "/help",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "How can we help?"
+      ],
+      "screenshots": [
+        "screenshots/help-desktop.png",
+        "screenshots/help-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help#",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/food-delivery",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/privacy",
+        "https://sendamcharle.com/help/ride-hailing",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/pricing",
+      "path": "/pricing",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/faq",
+      "path": "/faq",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/contact",
+      "path": "/contact",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/terms",
+      "path": "/terms",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/privacy",
+      "path": "/privacy",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/login",
+      "path": "/login",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/signup",
+      "path": "/signup",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/register",
+      "path": "/register",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/app",
+      "path": "/app",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/dashboard",
+      "path": "/dashboard",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/blog",
+      "path": "/blog",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "News and updates"
+      ],
+      "screenshots": [
+        "screenshots/blog-desktop.png",
+        "screenshots/blog-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog#",
+        "https://sendamcharle.com/blog/merchant-restaurants",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/safety-features",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-expansion-accra",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/food",
+      "path": "/food",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Get your favourites delivered fast"
+      ],
+      "screenshots": [
+        "screenshots/food-desktop.png",
+        "screenshots/food-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/food#",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/send",
+      "path": "/send",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/packages",
+      "path": "/packages",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/delivery",
+      "path": "/delivery",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/careers",
+      "path": "/careers",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Help move Ghana forward"
+      ],
+      "screenshots": [
+        "screenshots/careers-desktop.png",
+        "screenshots/careers-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/careers#",
+        "https://sendamcharle.com/careers#open-roles",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use",
+        "mailto:careers@sendamcharle.com"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/privacy-policy",
+      "path": "/privacy-policy",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Sendam charle Privacy Policy"
+      ],
+      "screenshots": [
+        "screenshots/privacy-policy-desktop.png",
+        "screenshots/privacy-policy-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/privacy-policy#",
+        "https://sendamcharle.com/privacy-policy#changes-to-privacy-policy",
+        "https://sendamcharle.com/privacy-policy#childrens-privacy",
+        "https://sendamcharle.com/privacy-policy#contact-information",
+        "https://sendamcharle.com/privacy-policy#cookies-tracking",
+        "https://sendamcharle.com/privacy-policy#data-retention",
+        "https://sendamcharle.com/privacy-policy#data-security",
+        "https://sendamcharle.com/privacy-policy#how-we-use-information",
+        "https://sendamcharle.com/privacy-policy#information-we-collect",
+        "https://sendamcharle.com/privacy-policy#international-data-transfers",
+        "https://sendamcharle.com/privacy-policy#introduction",
+        "https://sendamcharle.com/privacy-policy#location-data-use",
+        "https://sendamcharle.com/privacy-policy#payment-processing",
+        "https://sendamcharle.com/privacy-policy#sharing-of-information",
+        "https://sendamcharle.com/privacy-policy#user-rights",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/terms-and-conditions",
+      "path": "/terms-and-conditions",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/terms-of-service",
+      "path": "/terms-of-service",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/support",
+      "path": "/support",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/drive",
+      "path": "/drive",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/driver",
+      "path": "/driver",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/legal",
+      "path": "/legal",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/cookies",
+      "path": "/cookies",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/safety",
+      "path": "/safety",
+      "status": 404,
+      "title": "sendAm",
+      "is404": true,
+      "h1": [
+        "404"
+      ],
+      "screenshots": [],
+      "outboundLinks": []
+    },
+    {
+      "url": "https://sendamcharle.com/blog/sendam-money",
+      "path": "/blog/sendam-money",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Introducing SendAm Money: a new way of sending and receiving money across Ghana"
+      ],
+      "screenshots": [
+        "screenshots/blog_sendam-money-desktop.png",
+        "screenshots/blog_sendam-money-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-expansion-accra",
+        "https://sendamcharle.com/blog/sendam-money#",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/blog/ride-hailing-economy",
+      "path": "/blog/ride-hailing-economy",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Understanding the ride-hailing economy: insights from drivers across Ghana"
+      ],
+      "screenshots": [
+        "screenshots/blog_ride-hailing-economy-desktop.png",
+        "screenshots/blog_ride-hailing-economy-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy#",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-expansion-accra",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/blog/sendam-delivery",
+      "path": "/blog/sendam-delivery",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Meet SendAm delivery: fast food and package delivery in one app"
+      ],
+      "screenshots": [
+        "screenshots/blog_sendam-delivery-desktop.png",
+        "screenshots/blog_sendam-delivery-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/sendam-delivery#",
+        "https://sendamcharle.com/blog/sendam-expansion-accra",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/blog/sendam-expansion-accra",
+      "path": "/blog/sendam-expansion-accra",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "SendAm expands reliable rides and merchant tools in Accra and beyond"
+      ],
+      "screenshots": [
+        "screenshots/blog_sendam-expansion-accra-desktop.png",
+        "screenshots/blog_sendam-expansion-accra-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-expansion-accra#",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/leadership",
+      "path": "/leadership",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Meet our leaders"
+      ],
+      "screenshots": [
+        "screenshots/leadership-desktop.png",
+        "screenshots/leadership-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/leadership#",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/riders",
+      "path": "/help/riders",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "For Riders"
+      ],
+      "screenshots": [
+        "screenshots/help_riders-desktop.png",
+        "screenshots/help_riders-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/help/riders#",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/drivers",
+      "path": "/help/drivers",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "For Drivers"
+      ],
+      "screenshots": [
+        "screenshots/help_drivers-desktop.png",
+        "screenshots/help_drivers-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/drivers#",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/merchants",
+      "path": "/help/merchants",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "For Merchants"
+      ],
+      "screenshots": [
+        "screenshots/help_merchants-desktop.png",
+        "screenshots/help_merchants-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/merchants#",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/safety/riders",
+      "path": "/safety/riders",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Driving safety forwards"
+      ],
+      "screenshots": [
+        "screenshots/safety_riders-desktop.png",
+        "screenshots/safety_riders-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/safety/riders#",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/safety/drivers",
+      "path": "/safety/drivers",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Drive with confidence"
+      ],
+      "screenshots": [
+        "screenshots/safety_drivers-desktop.png",
+        "screenshots/safety_drivers-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/drivers#",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/safety/customers",
+      "path": "/safety/customers",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Safety in every order"
+      ],
+      "screenshots": [
+        "screenshots/safety_customers-desktop.png",
+        "screenshots/safety_customers-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/customers#",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/terms-of-use",
+      "path": "/terms-of-use",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Sendam charle Terms of Use"
+      ],
+      "screenshots": [
+        "screenshots/terms-of-use-desktop.png",
+        "screenshots/terms-of-use-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use",
+        "https://sendamcharle.com/terms-of-use#",
+        "https://sendamcharle.com/terms-of-use#booking-service-terms",
+        "https://sendamcharle.com/terms-of-use#cancellations-refunds",
+        "https://sendamcharle.com/terms-of-use#changes-to-terms",
+        "https://sendamcharle.com/terms-of-use#contact-information",
+        "https://sendamcharle.com/terms-of-use#description-of-services",
+        "https://sendamcharle.com/terms-of-use#driver-vendor-terms",
+        "https://sendamcharle.com/terms-of-use#governing-law",
+        "https://sendamcharle.com/terms-of-use#indemnification",
+        "https://sendamcharle.com/terms-of-use#introduction",
+        "https://sendamcharle.com/terms-of-use#liability-disclaimer",
+        "https://sendamcharle.com/terms-of-use#limitation-of-liability",
+        "https://sendamcharle.com/terms-of-use#pricing-payments",
+        "https://sendamcharle.com/terms-of-use#prohibited-activities",
+        "https://sendamcharle.com/terms-of-use#ratings-feedback",
+        "https://sendamcharle.com/terms-of-use#suspension-termination",
+        "https://sendamcharle.com/terms-of-use#user-accounts",
+        "https://sendamcharle.com/terms-of-use#user-responsibilities"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/food-delivery",
+      "path": "/help/food-delivery",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Food delivery"
+      ],
+      "screenshots": [
+        "screenshots/help_food-delivery-desktop.png",
+        "screenshots/help_food-delivery-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/food-delivery#",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/ride-hailing",
+      "path": "/help/ride-hailing",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Ride-hailing"
+      ],
+      "screenshots": [
+        "screenshots/help_ride-hailing-desktop.png",
+        "screenshots/help_ride-hailing-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/ride-hailing#",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/help/privacy",
+      "path": "/help/privacy",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Privacy"
+      ],
+      "screenshots": [
+        "screenshots/help_privacy-desktop.png",
+        "screenshots/help_privacy-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/privacy#",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/blog/safety-features",
+      "path": "/blog/safety-features",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "Sendam charle launches new safety features for riders and drivers"
+      ],
+      "screenshots": [
+        "screenshots/blog_safety-features-desktop.png",
+        "screenshots/blog_safety-features-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/safety-features#",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    },
+    {
+      "url": "https://sendamcharle.com/blog/merchant-restaurants",
+      "path": "/blog/merchant-restaurants",
+      "status": 200,
+      "title": "sendAm",
+      "is404": false,
+      "h1": [
+        "How local restaurants are growing with SendAm Merchant"
+      ],
+      "screenshots": [
+        "screenshots/blog_merchant-restaurants-desktop.png",
+        "screenshots/blog_merchant-restaurants-mobile.png"
+      ],
+      "outboundLinks": [
+        "https://sendamcharle.com/",
+        "https://sendamcharle.com/about",
+        "https://sendamcharle.com/about#mission",
+        "https://sendamcharle.com/blog",
+        "https://sendamcharle.com/blog/merchant-restaurants#",
+        "https://sendamcharle.com/blog/ride-hailing-economy",
+        "https://sendamcharle.com/blog/sendam-delivery",
+        "https://sendamcharle.com/blog/sendam-money",
+        "https://sendamcharle.com/careers",
+        "https://sendamcharle.com/food",
+        "https://sendamcharle.com/help",
+        "https://sendamcharle.com/help/drivers",
+        "https://sendamcharle.com/help/merchants",
+        "https://sendamcharle.com/help/riders",
+        "https://sendamcharle.com/leadership",
+        "https://sendamcharle.com/merchant",
+        "https://sendamcharle.com/privacy-policy",
+        "https://sendamcharle.com/rider",
+        "https://sendamcharle.com/rides",
+        "https://sendamcharle.com/safety/customers",
+        "https://sendamcharle.com/safety/drivers",
+        "https://sendamcharle.com/safety/riders",
+        "https://sendamcharle.com/terms-of-use"
+      ]
+    }
+  ]
+}
