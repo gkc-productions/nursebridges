@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -103,7 +104,7 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <section className="hero">
+      <section className="hero" data-hero data-tilt>
         <div className="container hero-grid">
           <div className="hero-copy">
             <p className="kicker"><span>RN appointment companion</span><span>{SERVICE_AREA_LABEL}</span></p>
@@ -122,26 +123,30 @@ export default function HomePage() {
             <p className="emergency-note">Not for emergencies. If you need urgent help, call 911.</p>
           </div>
           <div className="hero-visual">
-            <figure className="hero-photo">
-              <Image
-                src="/images/nurse-companion-lobby.webp"
-                alt="A nurse in scrubs walking and talking with an older woman through a bright medical building lobby"
-                width={800}
-                height={999}
-                priority
-                sizes="(max-width: 900px) 100vw, 44vw"
-              />
-            </figure>
-            <aside className="plan-card" aria-label="Example visit plan (illustrative)">
-              <p className="plan-card-label">Example visit plan</p>
-              <ol>
-                <li className="done"><span className="t">9:40</span> Meet at pickup</li>
-                <li className="done"><span className="t">10:30</span> Check-in</li>
-                <li className="now"><span className="t">10:50</span> Appointment</li>
-                <li><span className="t">12:40</span> Safe return</li>
-              </ol>
-              <p className="plan-card-foot">Illustrative example</p>
-            </aside>
+            <div className="hero-stage">
+              <span className="hero-depth hero-depth-back" aria-hidden="true" />
+              <span className="hero-depth hero-depth-ring" aria-hidden="true" />
+              <figure className="hero-photo">
+                <Image
+                  src="/images/nurse-companion-lobby.webp"
+                  alt="A nurse in scrubs walking and talking with an older woman through a bright medical building lobby"
+                  width={800}
+                  height={999}
+                  priority
+                  sizes="(max-width: 900px) 100vw, 44vw"
+                />
+              </figure>
+              <aside className="plan-card" aria-label="Example visit plan (illustrative)">
+                <p className="plan-card-label">Example visit plan</p>
+                <ol>
+                  <li className="done"><span className="t">9:40</span> Meet at pickup</li>
+                  <li className="done"><span className="t">10:30</span> Check-in</li>
+                  <li className="now"><span className="t">10:50</span> Appointment</li>
+                  <li><span className="t">12:40</span> Safe return</li>
+                </ol>
+                <p className="plan-card-foot">Illustrative example</p>
+              </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -165,22 +170,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section day" id="appointment-day">
-        <div className="container">
-          <div className="section-head">
-            <p className="eyebrow">An appointment day</p>
-            <h2>What a day with NurseBridges would look like</h2>
-            <p>A fictional example. Real times would follow your appointment and your plan.</p>
+      <section
+        className="section day"
+        id="appointment-day"
+        data-day
+        style={{ "--n": exampleDay.length } as CSSProperties}
+      >
+        <div className="day-pin">
+          <div className="container">
+            <div className="section-head">
+              <p className="eyebrow">An appointment day</p>
+              <h2>What a day with NurseBridges would look like</h2>
+              <p>A fictional example. Real times would follow your appointment and your plan.</p>
+            </div>
+            <div className="day-viewport" role="region" aria-label="Example appointment day" tabIndex={0}>
+              <ol className="day-rail">
+                {exampleDay.map((stop, index) => (
+                  <li key={stop.time} className="day-card">
+                    <span className="day-count" aria-hidden="true">{String(index + 1).padStart(2, "0")} / {String(exampleDay.length).padStart(2, "0")}</span>
+                    <span className="day-time">{stop.time}</span>
+                    <h3>{stop.title}</h3>
+                    <p>{stop.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="day-meter" aria-hidden="true">
+              <div className="day-progress"><span /></div>
+              <ol className="day-ticks">
+                {exampleDay.map((stop) => <li key={stop.time}>{stop.time}</li>)}
+              </ol>
+              <p className="day-hint"><span className="hint-wide">Keep scrolling to move through the day</span><span className="hint-narrow">Swipe to move through the day</span></p>
+            </div>
           </div>
-          <ol className="day-rail">
-            {exampleDay.map((stop) => (
-              <li key={stop.time}>
-                <span className="day-time">{stop.time}</span>
-                <h3>{stop.title}</h3>
-                <p>{stop.body}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
@@ -196,8 +218,8 @@ export default function HomePage() {
               { label: "Before", title: "Getting ready", items: before },
               { label: "During", title: "At the appointment", items: during },
               { label: "After", title: "Clear next steps", items: after }
-            ].map((phase) => (
-              <div className="phase" key={phase.label}>
+            ].map((phase, index) => (
+              <div className="phase" key={phase.label} data-reveal={index}>
                 <p className="phase-label">{phase.label}</p>
                 <h3>{phase.title}</h3>
                 <ul className="check-list">{phase.items.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -218,7 +240,7 @@ export default function HomePage() {
             </p>
             <p className="muted-note">The example on this page is fictional and shows the planned format only.</p>
           </div>
-          <article className="summary-doc" aria-label="Sample visit summary (fictional example)">
+          <article className="summary-doc" aria-label="Sample visit summary (fictional example)" data-reveal="0" data-tilt>
             <header>
               <p className="doc-stamp">Sample · fictional</p>
               <p className="doc-title">Visit summary</p>
@@ -268,7 +290,7 @@ export default function HomePage() {
           </div>
           <ol className="steps">
             {steps.map((step, index) => (
-              <li key={step.title} className={index === 0 ? "step-live" : undefined}>
+              <li key={step.title} className={index === 0 ? "step-live" : undefined} data-reveal={index % 3}>
                 <span className="step-num">{String(index + 1).padStart(2, "0")}</span>
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>

@@ -4,7 +4,9 @@ import { IBM_Plex_Mono, Newsreader, Public_Sans } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MOTION_BOOT_SCRIPT } from "../lib/motion";
 import { SERVICE_AREA_LABEL, indexingAllowed, siteUrl } from "../lib/site";
+import Motion from "./motion";
 
 // Fonts are downloaded at build time and served from this site, so pages make
 // no third-party font requests (the privacy notice relies on that).
@@ -58,7 +60,12 @@ const navLinks = [
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    // The boot script adds the "motion" class before React hydrates, so the
+    // class list legitimately differs from the server render.
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <div className="status-bar" role="note">
@@ -109,6 +116,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </p>
           </div>
         </footer>
+        <Motion />
       </body>
     </html>
   );

@@ -339,3 +339,151 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
   .kicker { flex-direction: column; gap: 4px; }
   .kicker span + span::before { margin-right: 8px; }
 }
+
+/* ===================================================================
+   3D motion. Every rule below applies only while <html> has the
+   "motion" class, which lib/motion.ts sets unless the visitor asked to
+   reduce motion. Without it, the static layout above is the design.
+   Motion animates transform and opacity only.
+   =================================================================== */
+.hero-stage { position: relative; }
+.hero-depth, .day-count, .day-meter { display: none; }
+.motion main { overflow-x: clip; }
+
+@keyframes copy-in { from { opacity: 0.4; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes stage-in {
+  from { opacity: 0.35; transform: perspective(1400px) rotateY(-26deg) translate3d(60px, 24px, -140px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hero: photo, plan card, and two depth layers on separate planes that tilt
+   with the pointer and lean back as the hero scrolls away. */
+.motion .hero-copy { animation: copy-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.motion .hero-visual { animation: stage-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; perspective: 1400px; }
+.motion .hero-stage {
+  transform:
+    translateY(calc(var(--hero-p, 0) * 48px))
+    rotateX(calc(4deg - var(--ty, 0) * 5deg + var(--hero-p, 0) * 16deg))
+    rotateY(calc(-9deg + var(--tx, 0) * 8deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion .hero-photo { transform: translateZ(0); }
+.motion .plan-card { transform: translateZ(90px) translateY(calc(var(--hero-p, 0) * -36px)); }
+.motion .hero-depth { display: block; pointer-events: none; position: absolute; }
+.motion .hero-depth-back {
+  background: linear-gradient(140deg, rgba(69, 201, 183, 0.32), rgba(69, 201, 183, 0.04));
+  border: 1px solid rgba(143, 230, 217, 0.35);
+  border-radius: 26px;
+  inset: -26px -30px 40px 34px;
+  transform: translateZ(-120px);
+}
+.motion .hero-depth-ring { border: 2px solid var(--coral); border-radius: 50%; height: 84px; opacity: 0.85; right: -20px; top: -24px; transform: translateZ(60px); width: 84px; }
+
+/* Appointment day: 3D moving slides. Desktop pins the section and moves
+   the cards along a coverflow arc as you scroll; narrower screens swipe. */
+.motion .day-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px 24px 24px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform, opacity;
+}
+.motion .day-card::before { display: none; }
+.motion .day-card.is-active { border-color: var(--teal); box-shadow: 0 24px 60px rgba(11, 42, 85, 0.18); }
+.motion .day-count { color: var(--muted); display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; margin-bottom: 14px; }
+.motion .day-card .day-time { color: var(--ink); font-family: var(--display); font-size: 2.6rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1; margin-bottom: 14px; text-transform: none; }
+.motion .day-card:nth-child(4) .day-time { color: var(--coral); }
+.motion .day-card h3 { font-size: 1.15rem; margin-top: 0; }
+.motion .day-card p { font-size: 15px; }
+.motion .day-rail::before { display: none; }
+.motion .day-meter { display: block; margin: 26px auto 0; max-width: 760px; }
+.motion .day-progress { background: var(--line); border-radius: 999px; height: 4px; overflow: hidden; }
+.motion .day-progress span { background: linear-gradient(90deg, var(--teal), var(--coral)); display: block; height: 100%; transform: scaleX(var(--day-p, 0)); transform-origin: left; }
+.motion .day-ticks { display: flex; justify-content: space-between; list-style: none; margin: 10px 0 0; padding: 0; }
+.motion .day-ticks li { color: var(--muted); font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; transition: color 0.2s ease; }
+.motion .day-ticks li.is-active { color: var(--ink); font-weight: 500; }
+.motion .day-hint { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; text-align: center; }
+.hint-narrow { display: none; }
+
+@media (min-width: 1001px) {
+  .motion .day { height: calc(100vh + (var(--n, 6) - 1) * 48vh); padding: 0; }
+  .motion .day-pin { align-items: center; display: flex; height: calc(100vh - 71px); overflow: hidden; position: sticky; top: 71px; }
+  .motion .day-pin > .container { width: 100%; }
+  .motion .day .section-head { margin-bottom: 18px; }
+  .motion .day-viewport { height: 300px; perspective: 1500px; perspective-origin: 50% 40%; position: relative; }
+  .motion .day-rail { display: block; height: 100%; position: relative; transform-style: preserve-3d; }
+  .motion .day-card {
+    left: 50%;
+    margin-left: -160px;
+    opacity: max(0.15, calc(1 - var(--ao, 0) * 0.32));
+    position: absolute;
+    top: 10px;
+    transform: translateX(calc(var(--o, 0) * 300px)) translateZ(calc(min(var(--ao, 0), 3) * -200px)) rotateY(calc(clamp(-2, var(--o, 0), 2) * -34deg));
+    width: 320px;
+  }
+}
+@media (min-width: 1001px) and (max-height: 760px) {
+  .motion .day .section-head p { display: none; }
+  .motion .day-viewport { height: 270px; }
+  .motion .day-card .day-time { font-size: 2.1rem; }
+}
+@media (max-width: 1000px) {
+  .hint-wide { display: none; }
+  .hint-narrow { display: inline; }
+  .motion .day-viewport { margin-inline: -24px; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px calc(50% - 111px) 26px; position: relative; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .motion .day-viewport::-webkit-scrollbar { display: none; }
+  .motion .day-rail { display: flex; gap: 16px; padding: 0; width: max-content; }
+  .motion .day-card {
+    flex: 0 0 270px;
+    opacity: max(0.45, calc(1 - var(--ao, 0) * 0.35));
+    scroll-snap-align: center;
+    transform: perspective(900px) rotateY(calc(clamp(-2, var(--o, 0), 2) * -24deg)) translateZ(calc(min(var(--ao, 0), 2) * -60px));
+  }
+}
+@media (max-width: 640px) {
+  .motion .day-viewport { margin-inline: -18px; padding-inline: calc(50% - 87px); }
+  .motion .day-rail { gap: 12px; }
+  .motion .day-card {
+    flex-basis: 210px;
+    padding: 18px 18px 20px;
+    transform: perspective(900px) rotateY(calc(clamp(-2, var(--o, 0), 2) * -18deg)) translateZ(calc(min(var(--ao, 0), 2) * -40px));
+  }
+  .motion .day-card .day-time { font-size: 2.2rem; }
+  .motion .hero-depth-ring { height: 60px; right: -8px; top: -16px; width: 60px; }
+}
+
+/* Planned scope columns rise up like pages; step cards swing in. */
+.motion .phase {
+  opacity: calc(0.45 + var(--p, 1) * 0.55);
+  transform: perspective(1100px) rotateX(calc((1 - var(--p, 1)) * 30deg)) translateY(calc((1 - var(--p, 1)) * 56px));
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+.motion .steps li {
+  opacity: calc(0.45 + var(--p, 1) * 0.55);
+  transform: perspective(1000px) rotateY(calc((1 - var(--p, 1)) * 38deg)) translateZ(calc((1 - var(--p, 1)) * -90px));
+  transform-origin: 0 50%;
+  transition: box-shadow 0.25s ease;
+  will-change: transform, opacity;
+}
+.motion .steps li:hover { box-shadow: 0 18px 40px rgba(11, 42, 85, 0.12); }
+
+/* The sample summary lands like a sheet of paper, then follows the pointer. */
+.motion .summary-doc {
+  transform:
+    perspective(1400px)
+    translateY(calc((1 - var(--p, 1)) * 70px))
+    rotateX(calc((1 - var(--p, 1)) * 34deg + var(--ty, 0) * -5deg))
+    rotateY(calc(var(--tx, 0) * 7deg))
+    rotateZ(calc(-0.6deg - (1 - var(--p, 1)) * 6deg));
+  transform-origin: 50% 80%;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.motion .summary-doc .doc-stamp {
+  opacity: calc(0.3 + min(1, var(--p, 1) / 0.85) * 0.7);
+  transform: rotate(2deg) scale(calc(1 + max(0, 0.85 - var(--p, 1)) * 1.6));
+}

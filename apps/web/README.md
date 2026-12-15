@@ -36,6 +36,26 @@ The browser posts to this site's own route, `POST /api/early-access`. That route
 
 Fonts (Newsreader, Public Sans, IBM Plex Mono) are downloaded at build time through `next/font` and served by the site itself. The site loads no analytics, third-party fonts, or third-party scripts. The privacy notice states this, so keep it true.
 
+## Motion
+
+The home page uses scroll- and pointer-driven 3D motion (`lib/motion.ts`, mounted by `app/motion.tsx`; styles at the end of `app/globals.css`):
+
+| Where | Desktop | Phones and tablets |
+| --- | --- | --- |
+| Hero | Photo, example-plan card, and two depth layers sit on separate 3D planes, tilt with the pointer, and lean back as the hero scrolls away | Same layers, scroll lean only |
+| An appointment day | The section pins under the header; scrolling moves six time-stamped cards along a 3D coverflow arc, with a progress rail of the times | Swipeable 3D carousel with snap points |
+| Planned scope / steps | Columns rise up like pages; step cards swing open from their left edge | Same |
+| Sample visit summary | Lands like a sheet of paper, then follows the pointer | Lands only |
+
+Rules the implementation keeps:
+
+- **Off for anyone who asks.** A boot script in `<head>` adds the `motion` class before first paint only when `prefers-reduced-motion` is not `reduce`. Without the class (or without JavaScript) the static layout is the design, and every motion rule is scoped under `.motion` (a test enforces this).
+- **Transform and opacity only.** Motion never changes layout. Layout reads are batched before style writes each frame, and `main` uses `overflow-x: clip`, so transformed elements can never widen the page.
+- **Readable at rest.** Content is never hidden waiting for an animation; reveals start from a visible, tilted state.
+- **No libraries.** No animation framework or third-party script is loaded.
+
+Verified in Chromium at 360–1440 px: no horizontal overflow at any scroll position, the pinned section tracks scroll exactly, phone cards centre exactly with neighbours peeking, the engine restarts after client-side navigation, and reduced motion falls back to the static layout.
+
 ## Commands
 
 ```sh
